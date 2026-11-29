@@ -28,6 +28,7 @@ function cleanCityName(rawCity) {
 const CHECKOUT_DRAFT_KEY = 'log_checkout_customer_draft';
 const CHECKOUT_ORDER_KEY = 'log_checkout_client_order_id';
 const FOUNDER_DELIVERY_FEE = 3000;
+const WHATSAPP_SUPPORT_URL = `https://wa.me/917878623123?text=${encodeURIComponent('Hi logcloth, I have a question before placing my order.')}`;
 const PHONE_COUNTRY_CODES = [
   { value: '+91', label: '+91', country: 'India', digits: 10 },
   { value: '+1', label: '+1', country: 'United States', digits: 10 },
@@ -195,6 +196,9 @@ export default function CartDrawer({
   const [emailHtml, setEmailHtml] = useState('');
   const [orderEmailSent, setOrderEmailSent] = useState(false);
   const [selectedCoupon, setSelectedCoupon] = useState(null);
+  // Set once the shopper applies or removes a coupon themselves, or the server
+  // rejects a coupon, so the automatic best-offer pick stops for this bag session.
+  const couponAutoApplyOffRef = useRef(false);
   const [coupons, setCoupons] = useState(FALLBACK_COUPONS);
   const [typedCoupons, setTypedCoupons] = useState([]);
   const [couponInput, setCouponInput] = useState('');
@@ -384,6 +388,7 @@ export default function CartDrawer({
           } else {
             if (data?.code === 'FIRST_ORDER_ONLY') {
               onToast('This coupon is only valid on your first order.');
+              couponAutoApplyOffRef.current = true;
               setSelectedCoupon(null);
             }
             setQuote(null);
@@ -400,6 +405,7 @@ export default function CartDrawer({
               || (Boolean(expectedCoupon) && err?.status >= 400 && err?.status < 500));
             if (isCouponError) {
               onToast(isFirstOrderError ? 'This coupon is only valid on your first order.' : (err?.message || 'This offer cannot be applied to this order.'));
+              couponAutoApplyOffRef.current = true;
               setSelectedCoupon(null);
               return;
             }
@@ -429,6 +435,7 @@ export default function CartDrawer({
     if (!isOpen) {
       setPaymentMethod('payu');
       setSelectedCoupon(null);
+      couponAutoApplyOffRef.current = false;
       setTypedCoupons([]);
       setCouponInput('');
       setShowCheckoutForm(false);
@@ -702,6 +709,26 @@ export default function CartDrawer({
   };
   const isTileDisabled = (def) => isCouponDisabled || Boolean(couponProblem(def));
 
+  const chooseCoupon = (code) => {
+    couponAutoApplyOffRef.current = true;
+    setSelectedCoupon(code);
+  };
+
+  // Apply the best valid offer automatically so shoppers do not miss it.
+  // First-order coupons are left to the shopper: the server can only confirm
+  // them after a phone number, so applying them unasked could show an error.
+  // The server quote still decides the amount actually charged.
+  useEffect(() => {
+    if (!isOpen || selectedCoupon || couponAutoApplyOffRef.current || isCouponDisabled || cart.length === 0) return;
+    const couponValue = (def) => (def.discountType === 'flat'
+      ? Number(def.discountValue || 0)
+      : (clientSubtotal * Number(def.discountValue || 0)) / 100);
+    const best = tileCoupons
+      .filter((def) => !def.firstOrderOnly && !couponProblem(def))
+      .sort((a, b) => couponValue(b) - couponValue(a))[0];
+    if (best) setSelectedCoupon(best.code);
+  }, [isOpen, cart, coupons, typedCoupons, paymentMethod, isCouponDisabled, selectedCoupon, clientSubtotal]);
+
   const couponDisabledNote = (() => {
     if (isCouponDisabled) {
       return cartHasDrop && !isDropWindowClosed
@@ -718,7 +745,7 @@ export default function CartDrawer({
     if (def.firstOrderOnly && !hasValidPhone && showCheckoutForm) {
       onToast(`Enter your phone number to apply ${def.code}.`);
     }
-    setSelectedCoupon(def.code);
+    chooseCoupon(def.code);
   };
 
   const applyTypedCoupon = async () => {
@@ -749,7 +776,7 @@ export default function CartDrawer({
     if (result.coupon.firstOrderOnly && !hasValidPhone && showCheckoutForm) {
       onToast(`Enter your phone number to apply ${result.coupon.code}.`);
     }
-    setSelectedCoupon(result.coupon.code);
+    chooseCoupon(result.coupon.code);
   };
 
   const couponCodeBox = (
@@ -812,7 +839,7 @@ export default function CartDrawer({
                   onClick={(e) => {
                     e.stopPropagation();
                     if (disabled) return;
-                    setSelectedCoupon(isSelected ? null : def.code);
+                    chooseCoupon(isSelected ? null : def.code);
                   }}
                 >
                   {isSelected ? 'REMOVE' : 'APPLY'}
@@ -878,7 +905,7 @@ export default function CartDrawer({
                       className="checkout-coupon-remove-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedCoupon(null);
+                        chooseCoupon(null);
                       }}
                     >
                       REMOVE
@@ -934,6 +961,7 @@ export default function CartDrawer({
                     onChange={handleInputChange}
                     required
                     aria-label="Phone country code"
+                    autoComplete="tel-country-code"
                   >
                     {PHONE_COUNTRY_CODES.map((code) => (
                       <option key={code.value} value={code.value}>{code.label}</option>
@@ -960,6 +988,7 @@ export default function CartDrawer({
                     required
                     className="checkout-input"
                     inputMode="tel"
+                    autoComplete="tel-national"
                     placeholder="Phone"
                     style={{ flex: 1 }}
                   />
@@ -974,6 +1003,7 @@ export default function CartDrawer({
                 required
                 className="checkout-input"
                 placeholder="Email address"
+                autoComplete="email"
               />
 
               <input type="text" name="address" value={customerInfo.address} onChange={handleInputChange} required className="checkout-input" placeholder="Address line 1 (flat, building)" autoComplete="address-line1" />
@@ -989,6 +1019,7 @@ export default function CartDrawer({
                   required
                   className="checkout-input"
                   inputMode="numeric"
+                  autoComplete="postal-code"
                   maxLength={6}
                   placeholder="PIN code"
                   style={{ width: '100%' }}
@@ -1001,8 +1032,8 @@ export default function CartDrawer({
               </div>
 
               <div className="checkout-two-col" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
-                <input type="text" name="city" value={customerInfo.city} onChange={handleInputChange} required placeholder="City" />
-                <select name="state" value={customerInfo.state} onChange={handleInputChange} required>
+                <input type="text" name="city" value={customerInfo.city} onChange={handleInputChange} required placeholder="City" autoComplete="address-level2" />
+                <select name="state" value={customerInfo.state} onChange={handleInputChange} required autoComplete="address-level1">
                   {INDIAN_STATES.map(s => (
                     <option key={s} value={s}>{s}</option>
                   ))}
@@ -1167,7 +1198,7 @@ export default function CartDrawer({
               )}
               </div>
               <p className="checkout-contact">
-                Questions? <a href="mailto:contact@logcloth.com">contact@logcloth.com</a>
+                Questions? <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">WhatsApp us</a> or <a href="mailto:contact@logcloth.com">contact@logcloth.com</a>
               </p>
             </form>
           ) : cart.length === 0 ? (

@@ -4,7 +4,7 @@ import ContentBlockLines from '../components/ContentBlockLines';
 import ProductPrice from '../components/ProductPrice';
 import useContentBlocks from '../hooks/useContentBlocks';
 import useIsMobile from '../hooks/useIsMobile';
-import { getProducts, getCachedProducts } from '../lib/products';
+import { getProducts, getCachedProducts, productPath } from '../lib/products';
 import { appPath, mediaSrcSet, mediaUrl, srcSetFallback } from '../lib/urls';
 import ReviewsSection from '../components/ReviewsSection';
 import { saveScrollPosition } from '../lib/scrollRestoration';
@@ -109,7 +109,7 @@ export function ProductGridCard({ product, onAddToCart }) {
             }
           } catch (e) {}
         }
-        navigate(`/product/${product.id}`);
+        navigate(productPath(product));
       }}
     >
       <div
@@ -166,7 +166,7 @@ export function ProductGridCard({ product, onAddToCart }) {
       <div className="product-info">
         <h3 className="product-name">{product.name}</h3>
         <div className="product-price-row">
-          <ProductPrice product={product} prefix="RS. " compact />
+          <ProductPrice product={product} compact />
           {!isSoldOut ? (
             <button
               className="add-to-bag-btn"

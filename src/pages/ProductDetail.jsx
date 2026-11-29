@@ -5,7 +5,7 @@ import SEO, { SITE_URL } from '../components/SEO';
 import ProductPrice from '../components/ProductPrice';
 import { ProductGridCard } from './Shop';
 import { mediaSrcSet, mediaUrl, srcSetFallback } from '../lib/urls';
-import { getProducts, getCachedProducts } from '../lib/products';
+import { getProducts, getCachedProducts, findProductByParam, productPath, productSlug } from '../lib/products';
 import { FALLBACK_COUPONS, getCoupons, couponBadge, couponPill, couponOfferWhere, couponAppliesToProduct } from '../lib/coupons';
 import { productSizes } from '../lib/sizes';
 import { scrollToTopInstant } from '../lib/scrollRestoration';
@@ -17,7 +17,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
   const [product, setProduct] = useState(() => {
     const list = getCachedProducts();
     if (list) {
-      return list.find(p => p.id === id || String(p.id) === String(id)) || null;
+      return findProductByParam(list, id);
     }
     return null;
   });
@@ -72,7 +72,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
     getProducts()
       .then(data => {
         if (!active) return;
-        const found = data.find(p => p.id === id || String(p.id) === String(id));
+        const found = findProductByParam(data, id);
         setProduct(found || null);
         setLoading(false);
         if (found) {
@@ -94,6 +94,16 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
       active = false;
     };
   }, [id]);
+
+  // Old id URLs (shared before name URLs existed) move to the name URL,
+  // keeping any tracking query such as utm_source.
+  useEffect(() => {
+    if (!product) return;
+    const slug = productSlug(product);
+    if (slug && String(id) !== slug) {
+      navigate({ pathname: productPath(product), search: window.location.search, hash: window.location.hash }, { replace: true });
+    }
+  }, [product, id, navigate]);
 
   const viewedMetaProductIdRef = useRef(null);
   const viewedGA4ProductIdRef = useRef(null);
@@ -239,7 +249,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
     },
     offers: {
       '@type': 'Offer',
-      url: `${SITE_URL}/product/${product.id}`,
+      url: `${SITE_URL}${productPath(product)}`,
       priceCurrency: 'INR',
       price: product.preorderPrice !== null && product.preorderPrice !== undefined ? product.preorderPrice : product.price,
       availability: `https://schema.org/${seoAvailability}`,
@@ -371,7 +381,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
         description={productDescription}
         image={primaryImage}
         type="product"
-        canonicalPath={`/product/${product.id}`}
+        canonicalPath={productPath(product)}
         jsonLd={productJsonLd}
       />
       <div className="container">
@@ -516,6 +526,8 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                           className={`detail-size-option-btn ${selectedSize === size ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`}
                           onClick={() => isAvailable && setSelectedSize(size)}
                           disabled={!isAvailable}
+                          aria-label={isAvailable ? `First item size ${size}` : `First item size ${size}, sold out`}
+                          aria-pressed={selectedSize === size}
                           style={!isAvailable ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } : undefined}
                         >
                           <span className="size-name">{size}</span>
@@ -541,6 +553,8 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                           className={`detail-size-option-btn ${selectedSecondSize === size ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`}
                           onClick={() => isAvailable && setSelectedSecondSize(size)}
                           disabled={!isAvailable}
+                          aria-label={isAvailable ? `Second item size ${size}` : `Second item size ${size}, sold out`}
+                          aria-pressed={selectedSecondSize === size}
                           style={!isAvailable ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } : undefined}
                         >
                           <span className="size-name">{size}</span>
@@ -573,6 +587,8 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                         className={`detail-size-option-btn ${selectedSize === size ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`}
                         onClick={() => isAvailable && setSelectedSize(size)}
                         disabled={!isAvailable}
+                        aria-label={isAvailable ? `Size ${size}` : `Size ${size}, sold out`}
+                        aria-pressed={selectedSize === size}
                         style={!isAvailable ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } : undefined}
                       >
                         <span className="size-name">{size}</span>

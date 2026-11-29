@@ -1226,6 +1226,7 @@ describe('ConsentBanner and Consent Management', () => {
     const originalFetch = window.fetch;
     window.fetch = vi.fn().mockImplementation((url, opts) => {
       if (typeof url === 'string' && url.includes('/api/orders/quote')) {
+        const body = opts?.body ? JSON.parse(opts.body) : {};
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
@@ -1237,6 +1238,7 @@ describe('ConsentBanner and Consent Management', () => {
             founderDeliveryFee: 0,
             total: 2160,
             paymentMethod: 'payu',
+            couponCode: body.couponCode ?? null,
             hasPreorder: false,
             lines: [{ id: 'tee-1', price: 2400, quantity: 1, isPreorder: false, preorderDiscount: 0 }]
           })
@@ -1627,10 +1629,10 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       expect(screen.getByText('Offers & Coupons')).toBeDefined();
     });
 
-    // Initial quote had couponCode: null
+    // The best offer for online payment is applied automatically first
     await waitFor(() => {
       expect(quoteRequests.length).toBeGreaterThan(0);
-      expect(quoteRequests[0].couponCode).toBeNull();
+      expect(quoteRequests[0].couponCode).toBe('PREPAID15');
     });
 
     // Select FIRST10 while phone is empty
@@ -1730,7 +1732,7 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       window.fetch = originalFetch;
     });
 
-    it('bag shows both offers as compact tiles, unapplied, and APPLY updates the total on the checkout button', async () => {
+    it('bag shows both offers as compact tiles, applies the best one on its own, and REMOVE / APPLY update the total on the checkout button', async () => {
       const { screen, waitFor, fireEvent } = await import('@testing-library/react');
       const { container, unmount } = await mountDrawer();
       const tile = (code) => container.querySelector(`.bag-offer-tile[data-coupon="${code}"]`);
@@ -1739,9 +1741,17 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       await waitFor(() => {
         expect(tile('PREPAID15')).not.toBeNull();
         expect(tile('FIRST10')).not.toBeNull();
+        expect(tile('PREPAID15').classList.contains('selected')).toBe(true);
+        expect(screen.getByRole('button', { name: /Proceed to Checkout · ₹2,040/ })).toBeDefined();
+      });
+      expect(tile('FIRST10').classList.contains('selected')).toBe(false);
+      expect(quoteRequests[quoteRequests.length - 1].couponCode).toBe('PREPAID15');
+
+      fireEvent.click(tile('PREPAID15').querySelector('.bag-offer-btn'));
+      await waitFor(() => {
+        expect(container.querySelector('.bag-offer-tile.selected')).toBeNull();
         expect(screen.getByRole('button', { name: /Proceed to Checkout · ₹2,400/ })).toBeDefined();
       });
-      expect(container.querySelector('.bag-offer-tile.selected')).toBeNull();
       expect(quoteRequests[quoteRequests.length - 1].couponCode).toBeNull();
 
       fireEvent.click(tile('PREPAID15').querySelector('.bag-offer-btn'));
@@ -1795,9 +1805,21 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       const tile = (code) => container.querySelector(`.bag-offer-tile[data-coupon="${code}"]`);
 
       await waitFor(() => expect(tile('PREPAID15')).not.toBeNull());
-      fireEvent.click(tile('PREPAID15').querySelector('.bag-offer-btn'));
+      // Applied on its own, rejected by the server: removed with one message.
       await waitFor(() => {
         expect(onToast).toHaveBeenCalledWith('This offer is for online payment only.');
+        expect(container.querySelector('.bag-offer-tile.selected')).toBeNull();
+        expect(screen.getByRole('button', { name: /Proceed to Checkout · ₹2,400/ })).toBeDefined();
+      });
+      // It is not applied again on its own, so the message does not repeat.
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      expect(onToast).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('.bag-offer-tile.selected')).toBeNull();
+
+      // The shopper can still try it themselves and gets the same message.
+      fireEvent.click(tile('PREPAID15').querySelector('.bag-offer-btn'));
+      await waitFor(() => {
+        expect(onToast).toHaveBeenCalledTimes(2);
         expect(container.querySelector('.bag-offer-tile.selected')).toBeNull();
         expect(screen.getByRole('button', { name: /Proceed to Checkout · ₹2,400/ })).toBeDefined();
       });
@@ -1810,7 +1832,6 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       const tile = (code) => container.querySelector(`.bag-offer-tile[data-coupon="${code}"]`);
 
       await waitFor(() => expect(tile('FIRST10')).not.toBeNull());
-      fireEvent.click(tile('PREPAID15').querySelector('.bag-offer-btn'));
       await waitFor(() => expect(tile('PREPAID15').classList.contains('selected')).toBe(true));
       fireEvent.click(tile('PREPAID15').querySelector('.bag-offer-btn'));
       await waitFor(() => {
@@ -1818,19 +1839,28 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
         expect(screen.getByRole('button', { name: /Proceed to Checkout · ₹2,400/ })).toBeDefined();
       });
       expect(quoteRequests[quoteRequests.length - 1].couponCode).toBeNull();
+      // The shopper's choice holds: the offer is not put back on its own.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(container.querySelector('.bag-offer-tile.selected')).toBeNull();
+      expect(quoteRequests[quoteRequests.length - 1].couponCode).toBeNull();
       unmount();
     });
 
-    it('bag footer is one short note with no subtotal row until an offer is applied', async () => {
-      const { screen, waitFor, fireEvent } = await import('@testing-library/react');
+    it('bag footer is one short note with no subtotal row while no offer is applied', async () => {
+      const { waitFor, fireEvent } = await import('@testing-library/react');
       const { container, unmount } = await mountDrawer();
       const footer = () => container.querySelector('.cart-footer');
+      const prepaidButton = () => container.querySelector('.bag-offer-tile[data-coupon="PREPAID15"] .bag-offer-btn');
 
-      await waitFor(() => expect(screen.getByText('Grand Total')).toBeDefined());
-      expect(footer().textContent).toContain('Free shipping · ₹23 goes to the LOG Fund');
-      expect(footer().textContent).not.toContain('Subtotal');
+      // The best offer is applied on its own; remove it to see the plain footer.
+      await waitFor(() => expect(footer().textContent).toContain('-₹360'));
+      fireEvent.click(prepaidButton());
+      await waitFor(() => {
+        expect(footer().textContent).toContain('Free shipping · ₹23 goes to the LOG Fund');
+        expect(footer().textContent).not.toContain('Subtotal');
+      });
 
-      fireEvent.click(container.querySelector('.bag-offer-tile[data-coupon="PREPAID15"] .bag-offer-btn'));
+      fireEvent.click(prepaidButton());
       await waitFor(() => {
         expect(footer().textContent).toContain('Subtotal');
         expect(footer().textContent).toContain('₹2,400');
@@ -1839,26 +1869,34 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       unmount();
     });
 
-    it('no offer is applied on its own when the payment method changes', async () => {
+    it('changing the payment method keeps only a valid offer applied, and never applies a first-order offer on its own', async () => {
       const { waitFor, fireEvent } = await import('@testing-library/react');
       const { container, unmount } = await mountDrawer();
+      const card = (code) => container.querySelector(`.checkout-coupon-card[data-coupon="${code}"]`);
 
       fireEvent.click(container.querySelector('.checkout-btn'));
       await waitFor(() => expect(container.querySelector('input[type="radio"][value="cod"]')).not.toBeNull());
+      await waitFor(() => expect(card('PREPAID15').classList.contains('selected')).toBe(true));
 
+      // PREPAID15 is online-only, so it comes off for COD and FIRST10 is not put on instead.
       fireEvent.click(container.querySelector('input[type="radio"][value="cod"]'));
       await waitFor(() => {
-        expect(quoteRequests[quoteRequests.length - 1].paymentMethod).toBe('cod');
+        const last = quoteRequests[quoteRequests.length - 1];
+        expect(last.paymentMethod).toBe('cod');
+        expect(last.couponCode).toBeNull();
       });
       expect(container.querySelector('.checkout-coupon-card.selected')).toBeNull();
-      expect(quoteRequests.every((q) => q.couponCode === null)).toBe(true);
+      expect(quoteRequests.some((q) => q.couponCode === 'FIRST10')).toBe(false);
 
+      // Back to online payment: the best valid offer is applied again.
       fireEvent.click(container.querySelector('input[type="radio"][value="payu"]'));
       await waitFor(() => {
-        expect(quoteRequests[quoteRequests.length - 1].paymentMethod).toBe('payu');
+        const last = quoteRequests[quoteRequests.length - 1];
+        expect(last.paymentMethod).toBe('payu');
+        expect(last.couponCode).toBe('PREPAID15');
       });
-      expect(container.querySelector('.checkout-coupon-card.selected')).toBeNull();
-      expect(quoteRequests.every((q) => q.couponCode === null)).toBe(true);
+      expect(card('PREPAID15').classList.contains('selected')).toBe(true);
+      expect(quoteRequests.some((q) => q.couponCode === 'FIRST10')).toBe(false);
       unmount();
     });
 

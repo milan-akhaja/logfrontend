@@ -147,6 +147,22 @@ function formatInr(value) {
   return `₹${Number(value || 0).toLocaleString('en-IN')}`;
 }
 
+// Must stay identical to productSlug in src/lib/products.js.
+function productSlug(product) {
+  const slug = String(product?.name || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || String(product?.id ?? '');
+}
+
+function productPath(product) {
+  return `/product/${encodeURIComponent(productSlug(product))}`;
+}
+
 function colourOf(product) {
   const colour = Array.isArray(product.colors) ? product.colors.find(Boolean) : '';
   return colour ? String(colour).trim().toLowerCase() : '';
@@ -332,7 +348,7 @@ function productBody(product) {
 function homeBody(products, description) {
   const items = (products || []).map((product) => {
     const price = currentPrice(product);
-    return `<li><a href="/product/${encodeURIComponent(product.id)}">${escapeHtml(product.name)}</a> — ${escapeHtml(formatInr(price))} · ${escapeHtml(availabilityLabelOf(product))}</li>`;
+    return `<li><a href="${productPath(product)}">${escapeHtml(product.name)}</a> — ${escapeHtml(formatInr(price))} · ${escapeHtml(availabilityLabelOf(product))}</li>`;
   });
   return `<main>
   <h1>logcloth</h1>
@@ -448,9 +464,13 @@ async function renderPage(pagePath) {
     const products = await loadProducts();
     // Product list unavailable: serve the plain shell rather than a false 404.
     if (!products) return { status: 200, html: setUrl(base, `${SITE_URL}${pagePath}`) };
-    const product = products.find((p) => String(p.id) === productMatch[1]);
+    const param = productMatch[1];
+    const product = products.find((p) => productSlug(p) === param)
+      || products.find((p) => String(p.id) === param);
     if (!product) return notFound(base);
-    const url = `${SITE_URL}/product/${encodeURIComponent(product.id)}`;
+    // Old id URL: send browsers and search engines to the name URL for good.
+    if (productSlug(product) !== param) return { status: 301, location: productPath(product) };
+    const url = `${SITE_URL}${productPath(product)}`;
     const images = productImages(product);
     let html = setTitle(base, productTitle(product));
     html = setDescription(html, productDescription(product));
@@ -542,7 +562,7 @@ async function renderSitemap() {
   const urls = staticPaths.map((pagePath) => `  <url><loc>${SITE_URL}${pagePath}</loc></url>`);
   for (const product of products || []) {
     const lastmod = product.updated_at ? String(product.updated_at).slice(0, 10) : '';
-    urls.push(`  <url><loc>${SITE_URL}/product/${encodeURIComponent(product.id)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`);
+    urls.push(`  <url><loc>${SITE_URL}${productPath(product)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`);
   }
   for (const blog of blogs || []) {
     const lastmod = blog.date ? String(blog.date).slice(0, 10) : '';
@@ -579,6 +599,13 @@ export default async function handler(req, res) {
     }
 
     const page = await renderPage(normalisePath(query.p));
+    if (page && page.location) {
+      const search = new URLSearchParams(Object.entries(query).filter(([key]) => key !== 'p')).toString();
+      res.setHeader('Location', `${page.location}${search ? `?${search}` : ''}`);
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600');
+      res.status(page.status).end();
+      return;
+    }
     const html = page ? page.html : loadTemplate();
     if (!html) {
       res.status(500).send('Page unavailable');
