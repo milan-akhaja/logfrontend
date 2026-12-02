@@ -12,6 +12,10 @@
       "destination": "/api/page?sitemap=1"
     },
     {
+      "source": "/google-merchant-feed.xml",
+      "destination": "/api/page?feed=1"
+    },
+    {
       "source": "/((?!api(?:/|$)|uploads(?:/|$)).*)",
       "destination": "/api/page?p=/$1"
     }
