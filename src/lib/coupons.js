@@ -1,34 +1,11 @@
 // Coupons shown in the bag and on product pages. The server owns the rules
-// (Admin > Coupons); these helpers only describe them. If the list cannot be
-// loaded, the two original offers are shown so the bag never looks empty by accident.
+// (Admin > Coupons); these helpers only describe them. Only coupons the server
+// lists are shown, so a coupon that is off or deleted is never offered.
 
 const RUPEE = '₹';
 const TTL_MS = 60 * 1000;
 
-export const FALLBACK_COUPONS = [
-  {
-    code: 'PREPAID15',
-    label: 'Prepaid: 15% off',
-    discountType: 'percent',
-    discountValue: 15,
-    allowCod: false,
-    allowPrepaid: true,
-    firstOrderOnly: false,
-    productIds: [],
-    minOrderValue: 0
-  },
-  {
-    code: 'FIRST10',
-    label: 'First order: 10% off',
-    discountType: 'percent',
-    discountValue: 10,
-    allowCod: true,
-    allowPrepaid: true,
-    firstOrderOnly: true,
-    productIds: [],
-    minOrderValue: 0
-  }
-];
+export const FALLBACK_COUPONS = [];
 
 let cached = null;
 
