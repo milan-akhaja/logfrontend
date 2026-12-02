@@ -17,6 +17,14 @@ import { ProductGridCard } from './pages/Shop';
 import Admin from './pages/Admin';
 import Navbar from './components/Navbar';
 
+// The coupons the server lists (Admin > Coupons). The site no longer falls back
+// to built-in offers, so tests that exercise the coupon UI get them from here.
+const SERVER_COUPONS = [
+  { code: 'PREPAID15', label: 'Prepaid: 15% off', discountType: 'percent', discountValue: 15, allowCod: false, allowPrepaid: true, firstOrderOnly: false, productIds: [], minOrderValue: 0 },
+  { code: 'FIRST10', label: 'First order: 10% off', discountType: 'percent', discountValue: 10, allowCod: true, allowPrepaid: true, firstOrderOnly: true, productIds: [], minOrderValue: 0 }
+];
+const serverCoupons = (url) => (typeof url === 'string' && /\/api\/coupons$/.test(url) ? { coupons: SERVER_COUPONS } : []);
+
 describe('Pricing Helper Functions', () => {
   it('priceNumber parses string values correctly', () => {
     expect(priceNumber('499')).toBe(499);
@@ -1244,7 +1252,7 @@ describe('ConsentBanner and Consent Management', () => {
           })
         });
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(serverCoupons(url)) });
     });
 
     const { unmount } = render(
@@ -1523,7 +1531,7 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
           })
         });
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(serverCoupons(url)) });
     });
 
     const { container, unmount } = render(
@@ -1602,7 +1610,7 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
           })
         });
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(serverCoupons(url)) });
     });
 
     const onToast = vi.fn();
@@ -1724,7 +1732,7 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
             })
           });
         }
-        return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(serverCoupons(url)) });
       });
     });
 
@@ -2411,5 +2419,47 @@ describe('Customer reviews', () => {
     const { default: Footer } = await import('./components/Footer');
     const { container } = render(<MemoryRouter><Footer /></MemoryRouter>);
     expect(container.querySelector('a[href="/reviews"]')).not.toBeNull();
+  });
+});
+
+describe('coupons switched off or deleted on the server', () => {
+  it('bag shows no offer, never sends a coupon, and shows no error when the server lists none', async () => {
+    const CartDrawer = (await import('./components/CartDrawer')).default;
+    const { invalidateCoupons } = await import('./lib/coupons');
+    const { render, screen, waitFor } = await import('@testing-library/react');
+    const { MemoryRouter } = await import('react-router-dom');
+    invalidateCoupons();
+    const quoteRequests = [];
+    const originalFetch = window.fetch;
+    window.fetch = vi.fn().mockImplementation((url, options) => {
+      if (typeof url === 'string' && url.includes('/api/orders/quote')) {
+        const body = options?.body ? JSON.parse(options.body) : {};
+        quoteRequests.push(body);
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({
+          success: true, subtotal: 699, discount: 0, discountLabel: '', shipping: 0, founderDeliveryFee: 0, total: 699,
+          paymentMethod: body.paymentMethod || 'payu', couponCode: body.couponCode ?? null,
+          lines: [{ id: 'tee-1', price: 699, quantity: 1, isPreorder: false, preorderDiscount: 0 }]
+        }) });
+      }
+      if (typeof url === 'string' && /\/api\/coupons$/.test(url)) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ coupons: [] }) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+    const onToast = vi.fn();
+    const { container, unmount } = render(
+      <MemoryRouter>
+        <CartDrawer isOpen onClose={() => {}} cart={[{ id: 'tee-1', name: 'Black Oversized T-shirt', price: 699, quantity: 1, selectedSize: 'M' }]}
+          onQtyChange={() => {}} onRemove={() => {}} onClearCart={() => {}} onPurchase={() => {}} onToast={onToast} />
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(screen.getByRole('button', { name: /Proceed to Checkout · ₹699/ })).toBeDefined());
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(container.querySelector('.bag-offer-tile')).toBeNull();
+    expect(quoteRequests.length).toBeGreaterThan(0);
+    expect(quoteRequests.every((b) => !b.couponCode)).toBe(true);
+    expect(onToast).not.toHaveBeenCalled();
+    unmount();
+    window.fetch = originalFetch;
   });
 });
