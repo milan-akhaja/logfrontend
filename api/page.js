@@ -345,16 +345,32 @@ function productBody(product) {
 </main>`;
 }
 
-function homeBody(products, description) {
+function homeBody(products, description, heading = 'logcloth') {
   const items = (products || []).map((product) => {
     const price = currentPrice(product);
     return `<li><a href="${productPath(product)}">${escapeHtml(product.name)}</a> — ${escapeHtml(formatInr(price))} · ${escapeHtml(availabilityLabelOf(product))}</li>`;
   });
   return `<main>
-  <h1>logcloth</h1>
+  <h1>${escapeHtml(heading)}</h1>
   <p>${escapeHtml(description)}</p>
   ${items.length ? `<ul>${items.join('')}</ul>` : ''}
 </main>`;
+}
+
+// The product list on the home and shop pages, as Google reads it.
+function itemListJsonLd(products, url) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    url,
+    numberOfItems: products.length,
+    itemListElement: products.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${SITE_URL}${productPath(product)}`,
+      name: product.name
+    }))
+  };
 }
 
 function setTitle(html, title) {
@@ -455,7 +471,23 @@ async function renderPage(pagePath) {
     let html = setTitle(base, HOME_TITLE);
     html = setUrl(html, `${SITE_URL}/`);
     if (hero) html = addToHead(html, heroHeadTags(hero));
+    if (products && products.length) html = addToHead(html, `  ${jsonLdScript(itemListJsonLd(products, `${SITE_URL}/`))}`);
     html = setBody(html, homeBody(products, templateDescription(base)));
+    return { status: 200, html };
+  }
+
+  // Shop used to reach crawlers as an empty page; give it the same product
+  // list as the home page.
+  if (pagePath === '/shop') {
+    const [title, description] = STATIC_PAGES['/shop'];
+    const products = await loadProducts();
+    let html = setTitle(base, title);
+    html = setDescription(html, description);
+    html = setUrl(html, `${SITE_URL}/shop`);
+    if (products && products.length) {
+      html = addToHead(html, `  ${jsonLdScript(itemListJsonLd(products, `${SITE_URL}/shop`))}`);
+      html = setBody(html, homeBody(products, description, 'Shop'));
+    }
     return { status: 200, html };
   }
 
@@ -571,6 +603,85 @@ async function renderSitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
+// Google Merchant Center feed: one item per size, grouped by design, built from
+// the same product data as the pages. Prices are what the customer pays today,
+// with no "was" price. Shipping is set in Merchant Center, not here.
+// Designs still in the pre-order window are left out: Google needs a ship date
+// for pre-orders and the site does not have one.
+const FEED_CATEGORY = '212'; // Apparel & Accessories > Clothing > Shirts & Tops
+// Kept off Google Shopping: designs that use another company's trademark in
+// the name or print, which Google can reject or count against the account.
+const FEED_EXCLUDED_IDS = new Set(['product-1782288338491']); // LOG Porsche 911 T-shirt
+
+function feedColour(product) {
+  const colour = colourOf(product).replace(/s$/, '');
+  return colour ? colour.charAt(0).toUpperCase() + colour.slice(1) : '';
+}
+
+function feedDescription(product) {
+  const text = [product.description, product.details]
+    .map((part) => String(part || '').trim())
+    .filter(Boolean)
+    .join('\n');
+  return (text || productDescription(product)).slice(0, 5000);
+}
+
+function feedItems(product) {
+  if (FEED_EXCLUDED_IDS.has(String(product.id))) return [];
+  const availability = availabilityOf(product);
+  if (availability === 'PreOrder') return [];
+  const images = productImages(product);
+  if (!images.length) return [];
+  // Nothing left in any size (a sold one-off): nothing to list.
+  if (!(Number(product.stock || 0) > 0)) return [];
+  const sizes = product.sizes && typeof product.sizes === 'object' && !Array.isArray(product.sizes)
+    ? Object.entries(product.sizes)
+    : [];
+  const colour = feedColour(product);
+  const link = `${SITE_URL}${productPath(product)}`;
+  const description = feedDescription(product);
+  const price = `${currentPrice(product).toFixed(2)} INR`;
+  return sizes.map(([size, count]) => {
+    const inStock = availability === 'InStock' && Number(count) > 0;
+    const tags = [
+      ['g:id', `${product.id}-${size}`],
+      ['g:item_group_id', product.id],
+      ['g:title', `${product.name}${colour ? ` - ${colour}` : ''} - Size ${size}`],
+      ['g:description', description],
+      ['g:link', link],
+      ['g:image_link', images[0]],
+      ...images.slice(1, 11).map((url) => ['g:additional_image_link', url]),
+      ['g:availability', inStock ? 'in_stock' : 'out_of_stock'],
+      ['g:price', price],
+      ['g:brand', 'logcloth'],
+      ['g:condition', 'new'],
+      ['g:identifier_exists', 'no'],
+      ['g:google_product_category', FEED_CATEGORY],
+      ['g:gender', 'unisex'],
+      ['g:age_group', 'adult'],
+      ...(colour ? [['g:color', colour]] : []),
+      ['g:size', size]
+    ];
+    return `    <item>\n${tags.map(([tag, value]) => `      <${tag}>${escapeHtml(value)}</${tag}>`).join('\n')}\n    </item>`;
+  });
+}
+
+async function renderMerchantFeed() {
+  const products = await loadProducts();
+  if (!products) return null;
+  const items = products.flatMap(feedItems);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>logcloth</title>
+    <link>${SITE_URL}/</link>
+    <description>logcloth products</description>
+${items.join('\n')}
+  </channel>
+</rss>
+`;
+}
+
 // The build renames dist/index.html to dist/shell.html so that "/" is no longer
 // a static file and goes through this function like every other page.
 // Last resort if the bundled copy of shell.html is ever missing: the same file
@@ -595,6 +706,19 @@ export default async function handler(req, res) {
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
       res.status(200).send(await renderSitemap());
+      return;
+    }
+
+    if (query.feed) {
+      const feed = await renderMerchantFeed();
+      if (!feed) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(503).send('Feed unavailable');
+        return;
+      }
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=900, stale-while-revalidate=900');
+      res.status(200).send(feed);
       return;
     }
 
