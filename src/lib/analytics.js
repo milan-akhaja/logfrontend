@@ -127,6 +127,22 @@ export function trackGA4Event(name, payload = {}) {
   return true;
 }
 
+// Sent with the order so the server-side Purchase can be matched and deduplicated.
+// No personal data: only Meta's own cookies, consent, and the page without its query.
+export function getMetaBrowserContext() {
+  if (typeof window === 'undefined') return null;
+  const readCookie = (name) => {
+    const match = (document.cookie || '').match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+    return match ? decodeURIComponent(match[1]) : null;
+  };
+  return {
+    fbp: readCookie('_fbp'),
+    fbc: readCookie('_fbc'),
+    consent: hasMetaConsent(),
+    eventSourceUrl: `${window.location.origin}${window.location.pathname}`
+  };
+}
+
 export function trackMetaEvent(name, params = {}, eventId = null) {
   try {
     if (!canTrackMeta()) return false;
