@@ -732,7 +732,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
 
                 {activeTab === 'shipping' && (
                   <div className="tab-shipping-view" style={{ whiteSpace: 'pre-line' }}>
-                    <p>{product.shipping || 'Free standard shipping across India. Standard orders are dispatched within 24-48 business hours and delivered within 3-5 business days. Easy exchanges and hassle-free returns within 7 days of delivery.'}</p>
+                    <p>{product.shipping || 'Free standard shipping across India. Standard orders are dispatched within 1–3 business days and delivered within 3–5 business days after dispatch. Easy exchanges and hassle-free returns within 7 days of delivery.'}</p>
                   </div>
                 )}
               </div>

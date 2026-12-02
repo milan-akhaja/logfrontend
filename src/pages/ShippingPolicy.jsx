@@ -17,7 +17,7 @@ export default function ShippingPolicy() {
         <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '10px', textTransform: 'uppercase' }}>Dispatch Timeline</h2>
           <p>
-            Regular products are dispatched within 15 days of order confirmation and/or payment. Pre-order (numbered drop) pieces ship once production is complete. Delivery after dispatch depends on courier company or postal authority norms.
+            Regular products are dispatched within 1–3 business days of order confirmation and/or payment, and usually delivered within 3–5 business days after dispatch. Pre-order (numbered drop) pieces ship once production is complete. Exact delivery time depends on the courier company and your PIN code.
           </p>
         </section>
 

@@ -35,7 +35,7 @@ import { productSizes } from '../lib/sizes';
 
 const DEFAULT_DETAILS = "Fabric: 240 GSM French Terry cotton · Double Bio Washed\nDesign: DTF printing\nStyle: Oversize and Half sleeve\n* Designed for a relaxed drop-shoulder streetwear fit. Order your usual size.";
 const DEFAULT_WASHCARE = "Cold machine wash inside out.\nDo not bleach or dry clean.\nIron inside out on low heat settings.\nDo not tumble dry.";
-const DEFAULT_SHIPPING = "Free standard shipping across India. Standard orders are dispatched within 24-48 business hours and delivered within 3-5 business days. Easy exchanges and hassle-free returns within 7 days of delivery.";
+const DEFAULT_SHIPPING = "Free standard shipping across India. Standard orders are dispatched within 1–3 business days and delivered within 3–5 business days after dispatch. Easy exchanges and hassle-free returns within 7 days of delivery.";
 
 const ADMIN_TABS = [
   ['dashboard', 'Analytics'],
