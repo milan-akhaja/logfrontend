@@ -13,7 +13,7 @@ import {
   couponTileNote,
   couponSubtitle
 } from '../lib/coupons';
-import { canTrackGA4, trackGA4Event, trackMetaEvent } from '../lib/analytics';
+import { canTrackGA4, trackGA4Event, trackMetaEvent, getMetaBrowserContext } from '../lib/analytics';
 
 const WALL_TEXT_MAX = 20;
 
@@ -598,6 +598,7 @@ export default function CartDrawer({
     }
 
     const clientOrderId = getClientOrderId();
+    const metaContext = getMetaBrowserContext();
     const orderItems = cart.map(item => ({
       id: item.id,
       name: item.name,
@@ -616,9 +617,17 @@ export default function CartDrawer({
         paymentId,
         clientOrderId,
         couponCode: expectedCoupon,
-        deliveryOption: orderCustomerInfo.deliveryOption
+        deliveryOption: orderCustomerInfo.deliveryOption,
+        metaContext
       })
     });
+    trackMetaEvent('AddPaymentInfo', {
+      value: Number(total || 0),
+      currency: 'INR',
+      content_ids: orderItems.map((item) => String(item.id || '')).filter(Boolean),
+      payment_type: paymentMethod === 'cod' ? 'COD' : 'PayU'
+    });
+
     try {
       setIsSubmittingOrder(true);
       if (paymentMethod === 'cod') {
@@ -660,6 +669,7 @@ export default function CartDrawer({
             clientOrderId,
             couponCode: expectedCoupon,
             deliveryOption: orderCustomerInfo.deliveryOption,
+            metaContext,
             ...(cartHasDrop && wallOptIn ? { wallOptIn: true, wallDisplayName, wallCity } : {})
           })
         });
