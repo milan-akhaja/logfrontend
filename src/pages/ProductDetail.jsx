@@ -373,6 +373,9 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
   const isChosenSoldOut = product.bogoOffer?.enabled
     ? Boolean((selectedSize && !isSizeAvailable(selectedSize)) || (selectedSecondSize && !isSizeAvailable(selectedSecondSize)))
     : Boolean(selectedSize && !isSizeAvailable(selectedSize));
+  // Every size gone: say so on the buttons straight away, since a sold-out
+  // size cannot be picked and isChosenSoldOut alone would never turn true.
+  const showSoldOutButtons = isChosenSoldOut || isProductSoldOut;
 
   return (
     <div className="product-detail-page-container">
@@ -531,7 +534,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                           style={!isAvailable ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } : undefined}
                         >
                           <span className="size-name">{size}</span>
-                          {!isAvailable && <span className="size-stock-status">Sold Out</span>}
+                          {!isAvailable && <span className="size-stock-status is-sold-out">Sold Out</span>}
                         </button>
                       );
                     })}
@@ -558,7 +561,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                           style={!isAvailable ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } : undefined}
                         >
                           <span className="size-name">{size}</span>
-                          {!isAvailable && <span className="size-stock-status">Sold Out</span>}
+                          {!isAvailable && <span className="size-stock-status is-sold-out">Sold Out</span>}
                         </button>
                       );
                     })}
@@ -592,7 +595,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                         style={!isAvailable ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } : undefined}
                       >
                         <span className="size-name">{size}</span>
-                        {!isAvailable && <span className="size-stock-status">Sold Out</span>}
+                        {!isAvailable && <span className="size-stock-status is-sold-out">Sold Out</span>}
                       </button>
                     );
                   })}
@@ -604,25 +607,25 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
             {sizeError && <p className="size-error" role="alert">{sizeError}</p>}
             {dropBlocked ? (
               <div className="detail-actions-row">
-                <button className="detail-action-btn btn-add-bag" disabled>
+                <button className={`detail-action-btn btn-add-bag${dropSoldOut ? ' is-sold-out' : ''}`} disabled>
                   {dropButtonLabel}
                 </button>
               </div>
             ) : (
               <div className="detail-actions-row">
                 <button 
-                  className="detail-action-btn btn-add-bag" 
-                  disabled={isChosenSoldOut} 
+                  className={`detail-action-btn btn-add-bag${showSoldOutButtons ? ' is-sold-out' : ''}`} 
+                  disabled={showSoldOutButtons} 
                   onClick={handleAddToBag}
                 >
-                  {isChosenSoldOut ? 'SOLD OUT' : 'ADD TO BAG'}
+                  {showSoldOutButtons ? 'SOLD OUT' : 'ADD TO BAG'}
                 </button>
                 <button 
-                  className="detail-action-btn btn-buy-now" 
-                  disabled={isChosenSoldOut} 
+                  className={`detail-action-btn btn-buy-now${showSoldOutButtons ? ' is-sold-out' : ''}`} 
+                  disabled={showSoldOutButtons} 
                   onClick={handleBuyNow}
                 >
-                  {isChosenSoldOut ? 'SOLD OUT' : 'BUY NOW'}
+                  {showSoldOutButtons ? 'SOLD OUT' : 'BUY NOW'}
                 </button>
               </div>
             )}

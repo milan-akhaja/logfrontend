@@ -125,7 +125,7 @@ export function ProductGridCard({ product, onAddToCart }) {
           </span>
         )}
         {isDrop && !isSoldOut && <span className="product-tag tag-best" style={{ background: '#7E7E82', color: '#fff', letterSpacing: '0.05em' }}>{product.preorderPhase === 'after' ? 'NEW DROP' : 'PRE ORDER'}</span>}
-        {isSoldOut && <span className="product-tag tag-best" style={{ background: '#7E7E82' }}>Sold Out</span>}
+        {isSoldOut && <span className="product-tag tag-best tag-sold-out">Sold Out</span>}
         {isOneOfOne && <span className="product-tag tag-one-of-one">ONE OF ONE</span>}
         {isLowStock && <span className="product-tag tag-limited">LOW STOCK</span>}
 
@@ -167,7 +167,7 @@ export function ProductGridCard({ product, onAddToCart }) {
         <h3 className="product-name">{product.name}</h3>
         <div className="product-price-row">
           <ProductPrice product={product} compact />
-          {!isSoldOut ? (
+          {!isSoldOut && (
             <button
               className="add-to-bag-btn"
               aria-label={`Add ${product.name} to bag`}
@@ -178,17 +178,6 @@ export function ProductGridCard({ product, onAddToCart }) {
             >
               <span className="add-to-bag-text">{isDrop && product.preorderPhase !== 'after' ? 'Pre-Order' : 'Add to Cart'}</span>
               <span className="add-to-bag-icon" aria-hidden="true">+</span>
-            </button>
-          ) : (
-            <button
-              className="add-to-bag-btn sold-out-btn"
-              aria-label={`${product.name} is sold out`}
-              style={{ opacity: 0.5, cursor: 'not-allowed' }}
-              onClick={(e) => e.stopPropagation()}
-              disabled
-            >
-              <span className="add-to-bag-text">Sold Out</span>
-              <span className="add-to-bag-icon" style={{ fontSize: '10px', fontWeight: '800' }}>x</span>
             </button>
           )}
         </div>
