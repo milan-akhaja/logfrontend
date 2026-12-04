@@ -4502,9 +4502,28 @@ footer {
 }
 
 .size-select-btn:disabled {
-  opacity: 0.5;
   cursor: not-allowed;
   background: var(--grey-light);
+}
+
+.size-select-btn:disabled .size-name {
+  color: #c5c5c8;
+  text-decoration: line-through;
+}
+
+/* Sold Out: red with white text everywhere it appears */
+.product-tag.tag-sold-out {
+  background: #DC2626;
+  color: #fff;
+}
+
+.size-stock-status.is-sold-out {
+  display: inline-block;
+  background: #DC2626;
+  color: #fff;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
 }
 
 .size-popup-actions {
@@ -6066,6 +6085,10 @@ header.scrolled .nav-action-icon-btn {
   color: #c5c5c8;
   border-color: #f1f1ef;
   cursor: not-allowed;
+}
+
+/* Strike only the size letter, so the red Sold Out pill stays clean */
+.detail-size-option-btn.disabled .size-name {
   text-decoration: line-through;
 }
 
@@ -6913,6 +6936,15 @@ header.scrolled .nav-action-icon-btn {
 .detail-action-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* Sold Out buttons stay red, also on hover */
+.detail-action-btn.is-sold-out:disabled,
+.detail-action-btn.is-sold-out:disabled:hover {
+  background: #DC2626;
+  color: #fff;
+  border-color: #DC2626;
+  opacity: 1;
 }
 
 .checkout-preorder-note {
