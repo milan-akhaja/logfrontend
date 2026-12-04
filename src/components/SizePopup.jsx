@@ -133,7 +133,7 @@ export default function SizePopup({ isOpen, onClose, product, onAddToBag, onBuyN
                           className={`size-select-btn ${selectedSize === size ? 'active' : ''} ${isOutOfStock ? 'disabled' : ''}`}
                         >
                           <span className="size-name">{size}</span>
-                          <span className="size-stock-status">
+                          <span className={`size-stock-status${isOutOfStock ? ' is-sold-out' : ''}`}>
                             {isOutOfStock ? 'Sold Out' : isDrop ? (product.preorderPhase === 'after' ? 'New Drop' : 'Pre-order') : `${stock} left`}
                           </span>
                         </button>
@@ -162,7 +162,7 @@ export default function SizePopup({ isOpen, onClose, product, onAddToBag, onBuyN
                           className={`size-select-btn ${selectedSecondSize === size ? 'active' : ''} ${isOutOfStock ? 'disabled' : ''}`}
                         >
                           <span className="size-name">{size}</span>
-                          <span className="size-stock-status">
+                          <span className={`size-stock-status${isOutOfStock ? ' is-sold-out' : ''}`}>
                             {isOutOfStock ? 'Sold Out' : isDrop ? (product.preorderPhase === 'after' ? 'New Drop' : 'Pre-order') : `${stock} left`}
                           </span>
                         </button>
@@ -198,7 +198,7 @@ export default function SizePopup({ isOpen, onClose, product, onAddToBag, onBuyN
                         className={`size-select-btn ${selectedSize === size ? 'active' : ''} ${isOutOfStock ? 'disabled' : ''}`}
                       >
                         <span className="size-name">{size}</span>
-                        <span className="size-stock-status">
+                        <span className={`size-stock-status${isOutOfStock ? ' is-sold-out' : ''}`}>
                           {isOutOfStock ? 'Sold Out' : isDrop ? (product.preorderPhase === 'after' ? 'New Drop' : 'Pre-order') : `${stock} left`}
                         </span>
                       </button>
