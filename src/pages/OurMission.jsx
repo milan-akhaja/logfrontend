@@ -120,11 +120,29 @@ export default function OurMission() {
         <div className="container">
           <div className="manifesto-layout" style={{ textAlign: 'left' }}>
             <div className="manifesto-label reveal">Founder</div>
-            <div className="manifesto-quote reveal">
-              <strong>Sahaj Rasadiya</strong>
-              <p>
-                logcloth was founded in 2026 in Ahmedabad by Sahaj Rasadiya, at the age of 23. As a student, Sahaj could not afford the expensive clothes of big brands. logcloth is his answer: premium Indian streetwear that doesn't need a big-brand price tag, made in small numbered drops, with Rs. 23 from every product sold going to charity.
+            <div className="founder-block reveal">
+              <h2 className="founder-name">Sahaj Rasadiya</h2>
+              <p className="founder-role">Founder, logcloth</p>
+              <p className="founder-lead">
+                As a student, Sahaj could not afford the expensive clothes of big brands.
               </p>
+              <p className="founder-body">
+                logcloth is his answer: premium Indian streetwear without the big-brand price tag, made in small numbered drops. He started it in Ahmedabad in 2026, at the age of 23.
+              </p>
+              <dl className="founder-facts">
+                <div>
+                  <dt>2026</dt>
+                  <dd>Founded</dd>
+                </div>
+                <div>
+                  <dt>Ahmedabad</dt>
+                  <dd>Home</dd>
+                </div>
+                <div>
+                  <dt>₹23</dt>
+                  <dd>Per product to charity</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
