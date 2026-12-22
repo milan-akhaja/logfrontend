@@ -118,6 +118,24 @@ export function canTrackMeta() {
   return !isAdmin && isAnalyticsHost && hasFbq && hasPixelId && hasMetaConsent();
 }
 
+// Product page steps (size tapped, bag tapped...) counted on our own server
+// only, never sent to Meta or Google. Sends the step name and nothing personal.
+export function trackProductStep(step) {
+  if (typeof window === 'undefined' || isAdminUser()) return false;
+  if (!/^pdp_[a-z_]{1,60}$/.test(String(step || ''))) return false;
+  try {
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'click_button', buttonId: step }),
+      keepalive: true
+    }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function trackGA4Event(name, payload = {}) {
   if (!canTrackGA4()) return false;
   window.gtag('event', name, {
