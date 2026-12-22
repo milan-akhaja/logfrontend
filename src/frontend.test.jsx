@@ -196,6 +196,59 @@ describe('ProductDetail Component', () => {
     expect(screen.queryByRole('button', { name: /ADD TO BAG/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /BUY NOW/i })).toBeNull();
   }, 20000);
+
+  describe('product page step counts', () => {
+    let originalFetch;
+    const stepProduct = { id: 'tee-steps', name: 'Steps Tee', price: 999, stock: 5, sizes: { M: 5, L: 0 }, isPreorder: false, soldOut: false };
+    const sentSteps = () => global.fetch.mock.calls
+      .filter(([url, opts]) => url === '/api/track' && opts && opts.body)
+      .map(([, opts]) => JSON.parse(opts.body))
+      .filter(body => body.action === 'click_button')
+      .map(body => body.buttonId);
+    const renderStepsPage = () => render(
+      <MemoryRouter initialEntries={['/product/tee-steps']}>
+        <Routes>
+          <Route path="/product/:id" element={<ProductDetail onAddToCart={vi.fn()} onBuyNow={vi.fn()} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    beforeEach(() => {
+      originalFetch = global.fetch;
+      global.fetch = vi.fn().mockImplementation((url) => Promise.resolve({ ok: true, json: () => Promise.resolve(serverCoupons(url)) }));
+      productsModule.invalidateProducts();
+      vi.spyOn(productsModule, 'getProducts').mockResolvedValue([stepProduct]);
+    });
+
+    afterEach(() => {
+      global.fetch = originalFetch;
+      sessionStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_token');
+      cleanup();
+    });
+
+    it('sends each step once per product visit, only the step name, and a press on a sold-out size', async () => {
+      renderStepsPage();
+      const sizeM = await screen.findByRole('button', { name: 'Size M' });
+      fireEvent.click(screen.getByRole('button', { name: /ADD TO BAG/i }));
+      fireEvent.click(sizeM);
+      fireEvent.click(sizeM);
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Size L, sold out' }));
+      fireEvent.click(screen.getByRole('button', { name: /ADD TO BAG/i }));
+
+      expect(sentSteps()).toEqual(['pdp_add_to_bag_tap', 'pdp_bag_no_size', 'pdp_size_tap', 'pdp_soldout_size_tap']);
+      const stepCall = global.fetch.mock.calls.find(([url]) => url === '/api/track');
+      expect(Object.keys(JSON.parse(stepCall[1].body)).sort()).toEqual(['action', 'buttonId']);
+    });
+
+    it('sends no step for a signed-in admin', async () => {
+      sessionStorage.setItem('admin_token', 'test_admin_token');
+      renderStepsPage();
+      fireEvent.click(await screen.findByRole('button', { name: 'Size M' }));
+      fireEvent.click(screen.getByRole('button', { name: /ADD TO BAG/i }));
+      expect(sentSteps()).toEqual([]);
+    });
+  });
 });
 
 describe('GA4 Ecommerce Analytics', () => {
