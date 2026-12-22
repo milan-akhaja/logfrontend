@@ -506,42 +506,32 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
           <div className="product-detail-config">
             <div className="detail-header-meta">
               <h1 className="detail-product-title">{product.name}</h1>
-              {(isDrop || isDropDesign) && product.preorderPhase === 'after' && (
-                <span
-                  className="product-tag tag-best"
-                  style={{
-                    position: 'static',
-                    display: 'inline-block',
-                    margin: '6px 0 10px',
-                    background: '#7E7E82',
-                    color: '#fff',
-                    letterSpacing: '0.05em'
-                  }}
-                >
-                  NEW DROP
-                </span>
-              )}
               {product.bogoOffer?.enabled && (
                 <div className="product-offer-badge detail-offer-badge">
                   {product.bogoOffer.label || 'BOGO OFFER'}
                 </div>
               )}
-              {isDrop && product.preorderPrice !== null && product.preorderPrice !== undefined ? (
-                <div className="detail-product-prices">
-                  <div className="product-price-line">
-                    <span className="detail-product-price">₹{Number(product.preorderPrice).toLocaleString('en-IN')}</span>
-                    <span className="price-original detail-price-original">₹{Number(product.price).toLocaleString('en-IN')}</span>
+              <div className="detail-price-row">
+                {isDrop && product.preorderPrice !== null && product.preorderPrice !== undefined ? (
+                  <div className="detail-product-prices">
+                    <div className="product-price-line">
+                      <span className="detail-product-price">₹{Number(product.preorderPrice).toLocaleString('en-IN')}</span>
+                      <span className="price-original detail-price-original">₹{Number(product.price).toLocaleString('en-IN')}</span>
+                    </div>
+                    <span className="preorder-note">pre-order · ₹{product.preorderDiscount} off per piece</span>
                   </div>
-                  <span className="preorder-note">pre-order · ₹{product.preorderDiscount} off per piece</span>
-                </div>
-              ) : (
-                <ProductPrice
-                  product={product}
-                  className="detail-product-prices"
-                  currentClassName="detail-product-price"
-                  originalClassName="price-original detail-price-original"
-                />
-              )}
+                ) : (
+                  <ProductPrice
+                    product={product}
+                    className="detail-product-prices"
+                    currentClassName="detail-product-price"
+                    originalClassName="price-original detail-price-original"
+                  />
+                )}
+                {(isDrop || isDropDesign) && product.preorderPhase === 'after' && (
+                  <span className="product-tag tag-best detail-new-drop-tag">NEW DROP</span>
+                )}
+              </div>
               {isDrop && Number(product.piecesTotal) > 0 && (
                 <div className="drop-claimed-count">
                   {dropPiecesLeft} of {product.piecesTotal} left
