@@ -4609,6 +4609,17 @@ footer {
   color: #fff;
 }
 
+/* Product card tags on phones: smaller, so they do not cover half the card. */
+@media (max-width: 767px) {
+  .product-img-wrapper .product-tag {
+    top: 8px;
+    left: 8px;
+    padding: 3px 7px;
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+}
+
 .size-stock-status.is-sold-out {
   display: inline-block;
   background: #DC2626;
