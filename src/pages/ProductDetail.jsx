@@ -9,7 +9,7 @@ import { getProducts, getCachedProducts, findProductByParam, productPath, produc
 import { FALLBACK_COUPONS, getCoupons, couponBadge, couponPill, couponOfferWhere, couponAppliesToProduct } from '../lib/coupons';
 import { productSizes } from '../lib/sizes';
 import { scrollToTopInstant } from '../lib/scrollRestoration';
-import { trackGA4Event, trackMetaEvent, canTrackGA4, canTrackMeta } from '../lib/analytics';
+import { trackGA4Event, trackMetaEvent, canTrackGA4, canTrackMeta, trackProductStep } from '../lib/analytics';
 
 export default function ProductDetail({ onAddToCart, onBuyNow }) {
   const { id } = useParams();
@@ -55,6 +55,38 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
     return () => { active = false; };
   }, []);
   const mobileGalleryRef = useRef(null);
+  const detailsSectionRef = useRef(null);
+
+  // Each product page step is counted once per product visit.
+  const sentStepsRef = useRef(new Set());
+  const productStep = useCallback((step) => {
+    if (sentStepsRef.current.has(step)) return;
+    if (trackProductStep(step)) sentStepsRef.current.add(step);
+  }, []);
+
+  useEffect(() => {
+    sentStepsRef.current = new Set();
+  }, [product?.id]);
+
+  useEffect(() => {
+    const node = detailsSectionRef.current;
+    if (!product?.id || !node || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        productStep('pdp_scroll_details');
+        observer.disconnect();
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [product?.id, productStep]);
+
+  // Sold-out size buttons are disabled and send no click, so a press on one
+  // is read from the size grid around them.
+  const handleSizeGridPointerDown = (event) => {
+    const button = event.target?.closest?.('button');
+    if (button?.disabled) productStep('pdp_soldout_size_tap');
+  };
 
   // Guarantee scroll starts at top instantly on route change & when product is ready
   useLayoutEffect(() => {
@@ -279,17 +311,25 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
     }
   };
 
+  const chooseSize = (setSize, size) => {
+    setSize(size);
+    productStep('pdp_size_tap');
+  };
+
   const handleAddToBag = () => {
     if (isChosenSoldOut) return;
+    productStep('pdp_add_to_bag_tap');
     if (product.bogoOffer?.enabled) {
       if (!selectedSize || !selectedSecondSize) {
         setSizeError('Please select both sizes for the BOGO offer');
+        productStep('pdp_bag_no_size');
         return;
       }
       onAddToCart(product, selectedSize, selectedSecondSize);
     } else {
       if (!selectedSize) {
         setSizeError('Please select a size first');
+        productStep('pdp_bag_no_size');
         return;
       }
       onAddToCart(product, selectedSize);
@@ -298,15 +338,18 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
 
   const handleBuyNow = () => {
     if (isChosenSoldOut) return;
+    productStep('pdp_buy_now_tap');
     if (product.bogoOffer?.enabled) {
       if (!selectedSize || !selectedSecondSize) {
         setSizeError('Please select both sizes for the BOGO offer');
+        productStep('pdp_bag_no_size');
         return;
       }
       onBuyNow(product, selectedSize, selectedSecondSize);
     } else {
       if (!selectedSize) {
         setSizeError('Please select a size first');
+        productStep('pdp_bag_no_size');
         return;
       }
       onBuyNow(product, selectedSize);
@@ -514,20 +557,20 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                     <span className="size-section-label">Select First Size</span>
                     <button 
                       className="size-guide-trigger-btn"
-                      onClick={() => setShowSizeChart(true)}
+                      onClick={() => { setShowSizeChart(true); productStep('pdp_size_chart_open'); }}
                     >
                       Size Guide
                     </button>
                   </div>
 
-                  <div className="detail-size-options-grid">
+                  <div className="detail-size-options-grid" onPointerDown={handleSizeGridPointerDown}>
                     {sizeOptions.map(size => {
                       const isAvailable = isSizeAvailable(size);
                       return (
                         <button
                           key={size}
                           className={`detail-size-option-btn ${selectedSize === size ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`}
-                          onClick={() => isAvailable && setSelectedSize(size)}
+                          onClick={() => isAvailable && chooseSize(setSelectedSize, size)}
                           disabled={!isAvailable}
                           aria-label={isAvailable ? `First item size ${size}` : `First item size ${size}, sold out`}
                           aria-pressed={selectedSize === size}
@@ -547,14 +590,14 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                     <span className="size-section-label">Select Second Size (BOGO Free Piece)</span>
                   </div>
 
-                  <div className="detail-size-options-grid">
+                  <div className="detail-size-options-grid" onPointerDown={handleSizeGridPointerDown}>
                     {sizeOptions.map(size => {
                       const isAvailable = isSizeAvailable(size);
                       return (
                         <button
                           key={size}
                           className={`detail-size-option-btn ${selectedSecondSize === size ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`}
-                          onClick={() => isAvailable && setSelectedSecondSize(size)}
+                          onClick={() => isAvailable && chooseSize(setSelectedSecondSize, size)}
                           disabled={!isAvailable}
                           aria-label={isAvailable ? `Second item size ${size}` : `Second item size ${size}, sold out`}
                           aria-pressed={selectedSecondSize === size}
@@ -575,20 +618,20 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                   <span className="size-section-label">Select Size</span>
                   <button 
                     className="size-guide-trigger-btn"
-                    onClick={() => setShowSizeChart(true)}
+                    onClick={() => { setShowSizeChart(true); productStep('pdp_size_chart_open'); }}
                   >
                     Size Guide
                   </button>
                 </div>
 
-                <div className="detail-size-options-grid">
+                <div className="detail-size-options-grid" onPointerDown={handleSizeGridPointerDown}>
                   {sizeOptions.map(size => {
                     const isAvailable = isSizeAvailable(size);
                     return (
                       <button
                         key={size}
                         className={`detail-size-option-btn ${selectedSize === size ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`}
-                        onClick={() => isAvailable && setSelectedSize(size)}
+                        onClick={() => isAvailable && chooseSize(setSelectedSize, size)}
                         disabled={!isAvailable}
                         aria-label={isAvailable ? `Size ${size}` : `Size ${size}, sold out`}
                         aria-pressed={selectedSize === size}
@@ -652,7 +695,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
             )}
 
             {/* Tabbed Info Description */}
-            <div className="detail-info-tabs-card">
+            <div className="detail-info-tabs-card" ref={detailsSectionRef}>
               <div className="detail-tabs-header">
                 <button 
                   className={`detail-tab-btn ${activeTab === 'details' ? 'active' : ''}`}
