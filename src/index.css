@@ -6018,6 +6018,24 @@ header.scrolled .nav-action-icon-btn {
   align-items: flex-start;
 }
 
+/* Price and the NEW DROP tag share one line. */
+.detail-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-tag.detail-new-drop-tag {
+  position: static;
+  display: inline-block;
+  padding: 3px 7px;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  background: #7E7E82;
+  color: #fff;
+}
+
 .detail-price-original {
   font-size: 20px;
   font-weight: 800;
@@ -7271,28 +7289,24 @@ header.scrolled .nav-action-icon-btn {
 
   .log-consent-banner-text {
     margin-bottom: 8px;
-    font-size: 11.5px;
-    line-height: 1.4;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  /* All three choices on one row so the banner covers less of the page. */
+  .log-consent-banner-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .log-consent-banner-actions .btn {
-    flex: 1 1 calc(50% - 4px);
-    padding: 9px 8px;
-    font-size: 10.5px;
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 6px 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
     white-space: normal;
-  }
-
-  .log-consent-banner-actions .btn.btn-accent {
-    order: -1;
-    flex: 1 1 100%;
-    min-height: 46px;
-    padding: 13px 8px;
-    font-size: 12px;
-  }
-
-  .log-consent-banner-actions .btn.btn-customize {
-    flex: 1 1 calc(50% - 4px);
-    padding: 9px 8px;
   }
 }
 
