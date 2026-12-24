@@ -41,7 +41,7 @@ export default function Terms() {
         <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '10px', textTransform: 'uppercase' }}>Offer Terms</h2>
           <p style={{ marginBottom: '12px' }}>
-            Products purchased under any promotional offer, including <strong>Buy 1 Get 1 Free</strong>, discounts, combo offers, or sale events, are <strong>not eligible for return or exchange</strong>. Exception: numbered drop pieces (including pre-orders) can be exchanged for another size within 7 days of delivery — no returns or refunds.
+            Products purchased under any promotional offer, including <strong>Buy 1 Get 1 Free</strong>, discounts, combo offers, or sale events, are <strong>not eligible for return or exchange</strong>. Exception: pre-order pieces can be exchanged for another size within 7 days of delivery — no returns or refunds.
           </p>
           <p>
             Please check the size guide carefully before placing your order. If you receive a damaged, defective, or incorrect item, contact us within <strong>7 days</strong> of delivery, and we'll be happy to help.

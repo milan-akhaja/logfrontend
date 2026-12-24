@@ -17,7 +17,7 @@ export default function ShippingPolicy() {
         <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '10px', textTransform: 'uppercase' }}>Dispatch Timeline</h2>
           <p>
-            Regular products and ready-stock numbered drop pieces (like No Permission 3.0) are dispatched within 1–3 business days of order confirmation and/or payment, and usually delivered within 3–5 business days after dispatch. Pieces ordered during a pre-order window ship once production is complete. Exact delivery time depends on the courier company and your PIN code.
+            All ready-stock products, including numbered drop pieces, are dispatched within 1–3 business days of order confirmation and/or payment, and usually delivered within 3–5 business days after dispatch. Pieces ordered during a pre-order window ship once production is complete. Exact delivery time depends on the courier company and your PIN code.
           </p>
         </section>
 

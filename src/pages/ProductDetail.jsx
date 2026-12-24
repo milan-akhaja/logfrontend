@@ -669,7 +669,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                   ? (
                     <>
                       ready stock · dispatched in 1–3 days · COD available · free shipping
-                      <span className="product-support-line">free size exchange within 7 days with doorstep pickup (exchange only, no returns)</span>
+                      <span className="product-support-line">free size exchange with doorstep pickup · 7-day returns (refunds minus ₹23 for LOG Fund; full refund if defective)</span>
                     </>
                   )
                   : 'pre-order: size exchange only within 7 days.')
