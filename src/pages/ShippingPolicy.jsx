@@ -4,7 +4,7 @@ export default function ShippingPolicy() {
   return (
     <div className="policy-page-container" style={{ padding: '140px 20px', maxWidth: '850px', margin: '0 auto', color: 'var(--ink)' }}>
       <h1 style={{ fontSize: '32px', fontWeight: '900', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '-0.5px' }}>Shipping Policy</h1>
-      <p style={{ color: 'var(--grey-muted)', fontSize: '14px', marginBottom: '30px' }}>Last Updated: September 2026</p>
+      <p style={{ color: 'var(--grey-muted)', fontSize: '14px', marginBottom: '30px' }}>Last Updated: December 2026</p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', lineHeight: '1.7', fontSize: '15px' }}>
         <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
@@ -17,7 +17,7 @@ export default function ShippingPolicy() {
         <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '10px', textTransform: 'uppercase' }}>Dispatch Timeline</h2>
           <p>
-            Regular products are dispatched within 1–3 business days of order confirmation and/or payment, and usually delivered within 3–5 business days after dispatch. Pieces ordered during a pre-order window ship once production is complete. Exact delivery time depends on the courier company and your PIN code.
+            Regular products and ready-stock numbered drop pieces (like No Permission 3.0) are dispatched within 1–3 business days of order confirmation and/or payment, and usually delivered within 3–5 business days after dispatch. Pieces ordered during a pre-order window ship once production is complete. Exact delivery time depends on the courier company and your PIN code.
           </p>
         </section>
 

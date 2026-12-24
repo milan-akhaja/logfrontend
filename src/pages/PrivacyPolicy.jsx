@@ -4,7 +4,7 @@ export default function PrivacyPolicy() {
   return (
     <div className="policy-page-container" style={{ padding: '140px 20px', maxWidth: '850px', margin: '0 auto', color: 'var(--ink)' }}>
       <h1 style={{ fontSize: '32px', fontWeight: '900', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '-0.5px' }}>Privacy Policy</h1>
-      <p style={{ color: 'var(--grey-muted)', fontSize: '14px', marginBottom: '30px' }}>Last Updated: July 2026</p>
+      <p style={{ color: 'var(--grey-muted)', fontSize: '14px', marginBottom: '30px' }}>Last Updated: December 2026</p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', lineHeight: '1.7', fontSize: '15px' }}>
         <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
@@ -52,6 +52,13 @@ export default function PrivacyPolicy() {
           <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '10px', textTransform: 'uppercase' }}>Data Retention & Deletion</h2>
           <p>
             We retain personal data only as long as needed for the purposes for which it was collected, to complete pending orders or returns, to prevent fraud, or as required by law. You may request access, correction, update, or deletion of your personal data by contacting us.
+          </p>
+        </section>
+
+        <section style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '10px', textTransform: 'uppercase' }}>Cookies & Measurement</h2>
+          <p>
+            We use cookies and similar tools, including Google Analytics and the Meta Pixel, to understand how our website is used and to measure our ads. You can turn these off at any time from Cookie settings in the footer.
           </p>
         </section>
 

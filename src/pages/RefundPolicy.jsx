@@ -7,7 +7,7 @@ export default function RefundPolicy() {
       <h1 style={{ fontSize: '32px', fontWeight: '900', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '-0.5px' }}>
         Return, Refund & Cancellation Policy
       </h1>
-      <p style={{ color: 'var(--grey-muted)', fontSize: '14px', marginBottom: '30px' }}>Last Updated: October 2026</p>
+      <p style={{ color: 'var(--grey-muted)', fontSize: '14px', marginBottom: '30px' }}>Last Updated: December 2026</p>
 
       {/* Free Pan-India Exchange Highlight Box */}
       <div style={{ background: '#F0FDF4', border: '2px solid #86EFAC', borderRadius: '8px', padding: '24px', marginBottom: '35px' }}>

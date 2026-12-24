@@ -666,7 +666,12 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
             <p className="product-policy-line">
               {isDrop
                 ? (product.preorderPhase === 'after'
-                  ? 'size exchange only, free within 7 days · COD available · free shipping'
+                  ? (
+                    <>
+                      ready stock · dispatched in 1–3 days · COD available · free shipping
+                      <span className="product-support-line">free size exchange within 7 days with doorstep pickup (exchange only, no returns)</span>
+                    </>
+                  )
                   : 'pre-order: size exchange only within 7 days.')
                 : 'free shipping · free pan-india exchange · 7-day returns (refunds minus ₹23 for LOG Fund; full refund if defective).'}
               <span className="product-support-line">
