@@ -2516,3 +2516,15 @@ describe('coupons switched off or deleted on the server', () => {
     window.fetch = originalFetch;
   });
 });
+
+describe('offer card final price', () => {
+  it('shows the price after a flat coupon only when it is exact', async () => {
+    const { couponFinalPrice } = await import('./lib/coupons');
+    const flat = { discountType: 'flat', discountValue: 200 };
+    expect(couponFinalPrice(flat, 1399)).toBe(1199);
+    expect(couponFinalPrice(flat, 1199)).toBe(999);
+    expect(couponFinalPrice({ ...flat, minOrderValue: 1500 }, 1399)).toBeNull();
+    expect(couponFinalPrice({ discountType: 'percent', discountValue: 15 }, 1399)).toBeNull();
+    expect(couponFinalPrice(flat, 150)).toBeNull();
+  });
+});
