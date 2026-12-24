@@ -2153,10 +2153,10 @@ describe('Direct COD and Founder Delivery checkout', () => {
       expect(screen.getByText('Cash on Delivery')).toBeDefined();
       expect(screen.queryByText(/pay ₹.* now/i)).toBeNull();
       expect(screen.getByText('Grand Total')).toBeDefined();
-      expect(screen.getByRole('button', { name: 'Place Order' })).toBeDefined();
+      expect(screen.getByRole('button', { name: /^Place Order/ })).toBeDefined();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Place Order' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Place Order/ }));
 
     await waitFor(() => {
       expect(orderCalls.length).toBe(1);
