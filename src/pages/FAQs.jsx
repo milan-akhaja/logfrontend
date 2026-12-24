@@ -6,7 +6,7 @@ export default function FAQs() {
   const faqData = [
     {
       q: "What is your return & refund policy?",
-      a: "Regular products: you can request a return within 7 days of delivery. The product must be unworn, unwashed, with original tags & packaging. Discounted or clearance items and used/damaged products are non-returnable. Refunds are sent within 7 days of us receiving the return, minus ₹23 per product (it goes to the LOG Fund) — full refund if we got it wrong. Pre-order (numbered drop) pieces: no returns or refunds, size exchange only within 7 days of delivery."
+      a: "Regular products: you can request a return within 7 days of delivery. The product must be unworn, unwashed, with original tags & packaging. Discounted or clearance items and used/damaged products are non-returnable. Refunds are sent within 7 days of us receiving the return, minus ₹23 per product (it goes to the LOG Fund) — full refund if we got it wrong. Numbered drop pieces (including pre-orders): no returns or refunds, size exchange only within 7 days of delivery."
     },
     {
       q: "How do I request a return or exchange?",
@@ -14,7 +14,7 @@ export default function FAQs() {
     },
     {
       q: "How long does shipping take and what does it cost?",
-      a: "Regular orders are dispatched within 1–3 business days. Pre-order (numbered drop) pieces ship once production is complete. Shipping is FREE on all orders across India. Standard transit time is 3 to 5 business days after dispatch."
+      a: "Regular orders are dispatched within 1–3 business days. Pieces ordered during a pre-order window ship once production is complete. Shipping is FREE on all orders across India. Standard transit time is 3 to 5 business days after dispatch."
     },
     {
       q: "Why wasn't the ₹23 donation refunded?",
