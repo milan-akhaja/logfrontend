@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getSavedConsent, saveConsent, isAdminUser } from '../lib/analytics';
 
+// Opens only from Cookie settings in the footer. Measurement is on by default
+// and a visitor can switch it off here.
 export default function ConsentBanner({ forceOpen = false, onClose }) {
   const isAdmin = isAdminUser();
-  const [savedConsent, setSavedConsent] = useState(() => getSavedConsent());
   const [customizing, setCustomizing] = useState(false);
   const [analyticsChoice, setAnalyticsChoice] = useState(false);
   const [marketingChoice, setMarketingChoice] = useState(false);
@@ -18,20 +19,18 @@ export default function ConsentBanner({ forceOpen = false, onClose }) {
         setAnalyticsChoice(Boolean(current.analytics));
         setMarketingChoice(Boolean(current.marketing));
       } else {
-        setAnalyticsChoice(false);
-        setMarketingChoice(false);
+        setAnalyticsChoice(true);
+        setMarketingChoice(true);
       }
     }
   }, [forceOpen]);
 
   if (isAdmin) return null;
   if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) return null;
-  if (dismissed && !forceOpen) return null;
-  if (savedConsent !== null && !forceOpen) return null;
+  if (!forceOpen || dismissed) return null;
 
   const handleAcceptAll = () => {
     saveConsent({ analytics: true, marketing: true });
-    setSavedConsent({ analytics: true, marketing: true });
     setDismissed(true);
     setCustomizing(false);
     if (onClose) onClose();
@@ -39,7 +38,6 @@ export default function ConsentBanner({ forceOpen = false, onClose }) {
 
   const handleRejectAll = () => {
     saveConsent({ analytics: false, marketing: false });
-    setSavedConsent({ analytics: false, marketing: false });
     setDismissed(true);
     setCustomizing(false);
     if (onClose) onClose();
@@ -47,7 +45,6 @@ export default function ConsentBanner({ forceOpen = false, onClose }) {
 
   const handleSaveCustom = () => {
     saveConsent({ analytics: analyticsChoice, marketing: marketingChoice });
-    setSavedConsent({ analytics: analyticsChoice, marketing: marketingChoice });
     setDismissed(true);
     setCustomizing(false);
     if (onClose) onClose();

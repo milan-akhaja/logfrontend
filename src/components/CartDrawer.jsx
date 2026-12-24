@@ -1166,7 +1166,7 @@ export default function CartDrawer({
               <p className="checkout-policy-line">
                 {cartHasDrop
                   ? (isDropWindowClosed
-                    ? 'size exchange only, free within 7 days.'
+                    ? 'free size exchange within 7 days with doorstep pickup (no returns).'
                     : 'pre-order: size exchange only within 7 days.')
                   : '7-day returns. refunds minus ₹23 (goes to the LOG Fund). full refund if we got it wrong.'}
               </p>
