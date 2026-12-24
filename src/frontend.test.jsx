@@ -71,7 +71,7 @@ describe('Static Policy React Components', () => {
   it('renders the Terms component correctly', () => {
     render(<Terms />);
     expect(screen.getByRole('heading', { name: /OFFER TERMS/i })).toBeDefined();
-    expect(screen.getByText(/Buy 1 Get 1 Free/i)).toBeDefined();
+    expect(screen.getByText(/offer or discount code follow the same 7-day return/i)).toBeDefined();
   });
 
   it('renders PrivacyPolicy component correctly', () => {
