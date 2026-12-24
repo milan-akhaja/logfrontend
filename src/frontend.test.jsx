@@ -1917,7 +1917,7 @@ describe('Coupon System Frontend Tests (KAAM 4)', () => {
       await waitFor(() => expect(footer().textContent).toContain('-₹360'));
       fireEvent.click(prepaidButton());
       await waitFor(() => {
-        expect(footer().textContent).toContain('Free shipping · ₹23 goes to the LOG Fund');
+        expect(footer().textContent).toContain('Free shipping · COD available · ₹23 goes to the LOG Fund');
         expect(footer().textContent).not.toContain('Subtotal');
       });
 
