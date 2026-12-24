@@ -67,9 +67,9 @@ export function hasGA4Consent() {
   if (window.__LOG_GA4_CONSENT_GRANTED__ === false) return false;
   try {
     const raw = decodeURIComponent(document?.cookie || '');
-    return /cookieyes-consent[^;]*analytics:yes/.test(raw);
+    return !/cookieyes-consent[^;]*analytics:no/.test(raw);
   } catch {
-    return false;
+    return true;
   }
 }
 
