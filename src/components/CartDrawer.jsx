@@ -1166,7 +1166,7 @@ export default function CartDrawer({
               <p className="checkout-policy-line">
                 {cartHasDrop
                   ? (isDropWindowClosed
-                    ? 'numbered drop: size exchange only within 7 days.'
+                    ? 'size exchange only, free within 7 days.'
                     : 'pre-order: size exchange only within 7 days.')
                   : '7-day returns. refunds minus ₹23 (goes to the LOG Fund). full refund if we got it wrong.'}
               </p>
@@ -1321,7 +1321,7 @@ export default function CartDrawer({
               </div>
             )}
             <div className="cart-footer-note">
-              {shipping > 0 ? '' : 'Free shipping · '}₹{donation} goes to the LOG Fund
+              {shipping > 0 ? '' : 'Free shipping · '}COD available · ₹{donation} goes to the LOG Fund
             </div>
             {totalPending ? (
               <div className="cart-totals-row grand-total">
