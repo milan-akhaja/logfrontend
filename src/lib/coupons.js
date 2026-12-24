@@ -53,6 +53,16 @@ export function couponBlockedForPayment(def, isCod) {
   return isCod ? isPrepaidOnly(def) : isCodOnly(def);
 }
 
+// Price of one piece after a flat coupon, or null when it cannot be shown
+// exactly (percent coupons, or a minimum order above the piece price).
+export function couponFinalPrice(def, price) {
+  const base = Number(price);
+  if (!def || def.discountType !== 'flat' || !Number.isFinite(base) || base <= 0) return null;
+  if (Number(def.minOrderValue) > base) return null;
+  const final = base - Number(def.discountValue || 0);
+  return final > 0 && final < base ? final : null;
+}
+
 export function couponAppliesToProduct(def, productId) {
   return !Array.isArray(def.productIds) || def.productIds.length === 0 || def.productIds.includes(String(productId));
 }
