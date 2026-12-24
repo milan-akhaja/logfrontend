@@ -6,7 +6,7 @@ import ProductPrice from '../components/ProductPrice';
 import { ProductGridCard } from './Shop';
 import { mediaSrcSet, mediaUrl, srcSetFallback } from '../lib/urls';
 import { getProducts, getCachedProducts, findProductByParam, productPath, productSlug } from '../lib/products';
-import { FALLBACK_COUPONS, getCoupons, couponBadge, couponPill, couponOfferWhere, couponAppliesToProduct } from '../lib/coupons';
+import { FALLBACK_COUPONS, getCoupons, couponBadge, couponPill, couponOfferWhere, couponAppliesToProduct, couponFinalPrice } from '../lib/coupons';
 import { productSizes } from '../lib/sizes';
 import { scrollToTopInstant } from '../lib/scrollRestoration';
 import { trackGA4Event, trackMetaEvent, canTrackGA4, canTrackMeta, trackProductStep } from '../lib/analytics';
@@ -677,15 +677,23 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
             {/* PRODUCT OFFER CARDS - the coupons managed in Admin > Coupons, no drop facts */}
             {showOfferCard && offerCoupons.some((def) => couponAppliesToProduct(def, product.id)) && (
               <div className="product-offer-cards-container">
-                {offerCoupons.filter((def) => couponAppliesToProduct(def, product.id)).map((def) => (
-                  <div className="product-offer-card product-offer-card-promo" key={def.code}>
-                    <div className="product-offer-pill">{couponPill(def)}</div>
-                    <h3 className="product-offer-headline">{couponBadge(def)}</h3>
-                    <p className="product-offer-text">
-                      Use code <span className="product-offer-highlight">{def.code}</span> at checkout{couponOfferWhere(def)}.
-                    </p>
-                  </div>
-                ))}
+                {offerCoupons.filter((def) => couponAppliesToProduct(def, product.id)).map((def) => {
+                  const onPreorderPrice = isDrop && product.preorderPrice !== null && product.preorderPrice !== undefined;
+                  const finalPrice = onPreorderPrice ? null : couponFinalPrice(def, product.price);
+                  return (
+                    <div className="product-offer-card product-offer-card-promo" key={def.code}>
+                      <div className="product-offer-pill">{couponPill(def)}</div>
+                      <h3 className="product-offer-headline">{couponBadge(def)}</h3>
+                      <p className="product-offer-text">
+                        {finalPrice !== null ? (
+                          <>Pay ₹{finalPrice.toLocaleString('en-IN')} with code <span className="product-offer-highlight">{def.code}</span>{couponOfferWhere(def)}.</>
+                        ) : (
+                          <>Use code <span className="product-offer-highlight">{def.code}</span> at checkout{couponOfferWhere(def)}.</>
+                        )}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
