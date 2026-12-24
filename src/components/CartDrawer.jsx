@@ -1185,13 +1185,13 @@ export default function CartDrawer({
                   type="submit"
                   className="btn btn-accent"
                   disabled={isSubmittingOrder || !quoteMatchesCart}
-                  style={{ flex: 1, padding: '12px', fontSize: '11px', opacity: (isSubmittingOrder || !quoteMatchesCart) ? 0.6 : 1 }}
+                  style={{ flex: 1, padding: '12px', fontSize: '11px', background: '#111', color: '#fff', border: '1px solid #111', opacity: (isSubmittingOrder || !quoteMatchesCart) ? 0.6 : 1 }}
                 >
                   {isSubmittingOrder
                     ? 'Placing Order...'
                     : !quoteMatchesCart
                       ? (quoteError ? 'Review Your Bag' : 'Calculating...')
-                      : 'Place Order'}
+                      : (totalPending ? 'Place Order' : `Place Order · ${formatCurrency(total)}`)}
                 </button>
               </div>
               {quoteError && !quoteMatchesCart && (
@@ -1260,13 +1260,13 @@ export default function CartDrawer({
                     {isDropItem && lineDiscount > 0 ? (
                       <>
                         <div className="cart-item-price">
-                          <span className="preorder-price-old">₹{line.price}</span>₹{line.price - lineDiscount}
+                          <span className="preorder-price-old">{formatCurrency(line.price)}</span>{formatCurrency(line.price - lineDiscount)}
                         </div>
                         <div className="preorder-note">pre-order · ₹{lineDiscount} off per piece</div>
                       </>
                     ) : (
                       <>
-                        <div className="cart-item-price">₹{item.price}</div>
+                        <div className="cart-item-price">{formatCurrency(item.price)}</div>
                         {isDropItem && <div className="preorder-note">{getItemPreorderPhase(item) === 'after' ? 'numbered drop' : 'pre-order'}</div>}
                       </>
                     )}
