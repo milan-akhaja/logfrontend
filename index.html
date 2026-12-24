@@ -11,12 +11,20 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {
-      'ad_storage': 'denied',
-      'ad_user_data': 'denied',
-      'ad_personalization': 'denied',
-      'analytics_storage': 'denied'
-    });
+    // Measurement is on by default; a visitor can switch it off from
+    // Cookie settings in the footer, which saves analytics:no / advertisement:no.
+    (function () {
+      var saved = '';
+      try { saved = decodeURIComponent(document.cookie || ''); } catch (err) {}
+      var adsOff = /cookieyes-consent[^;]*advertisement:no/.test(saved);
+      var analyticsOff = /cookieyes-consent[^;]*analytics:no/.test(saved);
+      gtag('consent', 'default', {
+        'ad_storage': adsOff ? 'denied' : 'granted',
+        'ad_user_data': adsOff ? 'denied' : 'granted',
+        'ad_personalization': adsOff ? 'denied' : 'granted',
+        'analytics_storage': analyticsOff ? 'denied' : 'granted'
+      });
+    })();
   </script>
   <script>
     window.__LOG_ANALYTICS_HOST__ = /(^|\.)logcloth\.com$/i.test(window.location.hostname);
@@ -96,10 +104,9 @@
         })();
       } catch (err) {}
 
-      // Consent gate (opt-out). Meta measurement is on by default so ad clicks
-      // are counted even if the banner is not answered. It is switched off only
-      // when the visitor has rejected marketing cookies (cookieyes-consent cookie
-      // with advertisement:no) and the banner's Reject / Customize choices revoke it.
+      // Consent gate (opt-out). Meta and GA4 measurement are on by default.
+      // They are switched off only when the visitor turns them off in Cookie
+      // settings (cookieyes-consent cookie with advertisement:no / analytics:no).
       var metaGranted = true;
       window.__LOG_META_CONSENT_GRANTED__ = true;
       try {
@@ -108,11 +115,7 @@
           metaGranted = false;
           window.__LOG_META_CONSENT_GRANTED__ = false;
         }
-        if (/cookieyes-consent[^;]*analytics:yes/.test(rawCookie)) {
-          window.__LOG_GA4_CONSENT_GRANTED__ = true;
-        } else if (/cookieyes-consent[^;]*analytics:no/.test(rawCookie)) {
-          window.__LOG_GA4_CONSENT_GRANTED__ = false;
-        }
+        window.__LOG_GA4_CONSENT_GRANTED__ = !/cookieyes-consent[^;]*analytics:no/.test(rawCookie);
       } catch (err) {}
 
       if (metaGranted) {
