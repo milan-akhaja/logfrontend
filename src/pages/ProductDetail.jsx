@@ -665,8 +665,13 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
 
             <p className="product-policy-line">
               {isDrop
-                ? `${product.preorderPhase === 'after' ? 'numbered drop' : 'pre-order'}: size exchange only within 7 days.`
+                ? (product.preorderPhase === 'after'
+                  ? 'size exchange only, free within 7 days · COD available · free shipping'
+                  : 'pre-order: size exchange only within 7 days.')
                 : 'free shipping · free pan-india exchange · 7-day returns (refunds minus ₹23 for LOG Fund; full refund if defective).'}
+              <span className="product-support-line">
+                Questions? <a href={`https://wa.me/917878623123?text=${encodeURIComponent(`Hi logcloth, I have a question about ${product.name}.`)}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+              </span>
             </p>
 
             {/* PRODUCT OFFER CARDS - the coupons managed in Admin > Coupons, no drop facts */}
