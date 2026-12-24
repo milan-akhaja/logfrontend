@@ -953,14 +953,29 @@ describe('ConsentBanner and Consent Management', () => {
     cleanup();
   });
 
-  it('banner shows when no saved choice exists', async () => {
+  it('banner does not open on its own; measurement is on until switched off', async () => {
     const ConsentBanner = (await import('./components/ConsentBanner')).default;
-    const { getSavedConsent } = await import('./lib/analytics');
+    const { getSavedConsent, hasGA4Consent, hasMetaConsent } = await import('./lib/analytics');
     expect(getSavedConsent()).toBeNull();
 
     const { unmount } = render(
       <MemoryRouter>
         <ConsentBanner />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole('region', { name: /cookie consent banner/i })).toBeNull();
+    expect(hasGA4Consent()).toBe(true);
+    expect(hasMetaConsent()).toBe(true);
+    unmount();
+  });
+
+  it('Cookie settings opens the choices', async () => {
+    const ConsentBanner = (await import('./components/ConsentBanner')).default;
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <ConsentBanner forceOpen />
       </MemoryRouter>
     );
 
@@ -977,7 +992,7 @@ describe('ConsentBanner and Consent Management', () => {
 
     const { unmount } = render(
       <MemoryRouter>
-        <ConsentBanner />
+        <ConsentBanner forceOpen />
       </MemoryRouter>
     );
 
@@ -1004,7 +1019,7 @@ describe('ConsentBanner and Consent Management', () => {
 
     const { unmount } = render(
       <MemoryRouter>
-        <ConsentBanner />
+        <ConsentBanner forceOpen />
       </MemoryRouter>
     );
 
@@ -1032,7 +1047,7 @@ describe('ConsentBanner and Consent Management', () => {
 
     const { unmount } = render(
       <MemoryRouter>
-        <ConsentBanner />
+        <ConsentBanner forceOpen />
       </MemoryRouter>
     );
 
@@ -1041,11 +1056,11 @@ describe('ConsentBanner and Consent Management', () => {
 
     const analyticsCheckbox = await screen.findByLabelText(/analytics/i);
     const marketingCheckbox = await screen.findByLabelText(/marketing/i);
-    expect(analyticsCheckbox.checked).toBe(false);
-    expect(marketingCheckbox.checked).toBe(false);
-
-    fireEvent.click(analyticsCheckbox);
     expect(analyticsCheckbox.checked).toBe(true);
+    expect(marketingCheckbox.checked).toBe(true);
+
+    fireEvent.click(marketingCheckbox);
+    expect(marketingCheckbox.checked).toBe(false);
 
     const saveBtn = screen.getByRole('button', { name: /save preferences/i });
     fireEvent.click(saveBtn);
