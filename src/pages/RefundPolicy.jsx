@@ -68,7 +68,7 @@ export default function RefundPolicy() {
           <ul style={{ paddingLeft: '20px', margin: '10px 0', display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <li>The product must be unused, unworn, unwashed, and in the same condition as received.</li>
             <li>The product must be returned with original packaging, tags, labels, and invoice where applicable.</li>
-            <li>Products purchased during sale or clearance may not be eligible for return or exchange unless defective or damaged. Pre-order pieces follow the pre-order rule above.</li>
+            <li>Products bought with an offer or discount code can be returned or exchanged like any other order. Pre-order pieces follow the pre-order rule above.</li>
             <li>Damaged, defective, or incorrect items must be reported to customer support within 7 days of receipt.</li>
           </ul>
         </section>

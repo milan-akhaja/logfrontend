@@ -6,7 +6,7 @@ export default function FAQs() {
   const faqData = [
     {
       q: "What is your return & refund policy?",
-      a: "Regular products: you can request a return within 7 days of delivery. The product must be unworn, unwashed, with original tags & packaging. Discounted or clearance items and used/damaged products are non-returnable. Refunds are sent within 7 days of us receiving the return, minus ₹23 per product (it goes to the LOG Fund) — full refund if we got it wrong. Pre-order pieces: no returns or refunds, size exchange only within 7 days of delivery. Numbered drop pieces bought from ready stock follow the regular rules above."
+      a: "Regular products: you can request a return within 7 days of delivery. The product must be unworn, unwashed, with original tags & packaging. Orders placed with an offer or discount code can be returned too. Used or damaged products are non-returnable. Refunds are sent within 7 days of us receiving the return, minus ₹23 per product (it goes to the LOG Fund) — full refund if we got it wrong. Pre-order pieces: no returns or refunds, size exchange only within 7 days of delivery. Numbered drop pieces bought from ready stock follow the regular rules above."
     },
     {
       q: "How do I request a return or exchange?",
