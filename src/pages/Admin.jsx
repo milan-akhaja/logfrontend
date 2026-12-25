@@ -349,7 +349,10 @@ const couponStatus = (c) => {
   return 'Live';
 };
 
-const couponAmountText = (type, value) => (type === 'flat' ? `Rs. ${Number(value)} off` : `${Number(value)}% off`);
+const couponAmountText = (type, value) => {
+  if (type === 'flat_item') return `Rs. ${Number(value)} off each piece`;
+  return type === 'flat' ? `Rs. ${Number(value)} off` : `${Number(value)}% off`;
+};
 
 const couponPaymentText = (allowCod, allowPrepaid) => {
   if (allowCod && allowPrepaid) return 'COD and prepaid';
@@ -535,11 +538,12 @@ function CouponsAdminTab({ onToast, products }) {
               <label className="admin-label">Discount Type</label>
               <select className="admin-input" value={form.discountType} onChange={(e) => setField('discountType', e.target.value)}>
                 <option value="percent">Percent off (%)</option>
-                <option value="flat">Flat amount off (Rs.)</option>
+                <option value="flat">Flat amount off the order (Rs.)</option>
+                <option value="flat_item">Amount off each piece (Rs.)</option>
               </select>
             </div>
             <div>
-              <label className="admin-label">{form.discountType === 'flat' ? 'Amount (Rs.)' : 'Percent (max 90)'}</label>
+              <label className="admin-label">{form.discountType === 'percent' ? 'Percent (max 90)' : 'Amount (Rs.)'}</label>
               <input
                 type="number"
                 className="admin-input"
