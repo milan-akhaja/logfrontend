@@ -45,6 +45,7 @@ const isPrepaidOnly = (def) => def.allowCod === false;
 const isCodOnly = (def) => def.allowPrepaid === false;
 
 export function couponBadge(def) {
+  if (def.discountType === 'flat_item') return `${RUPEE}${num(def.discountValue)} OFF EVERY TEE`;
   return def.discountType === 'flat' ? `${RUPEE}${num(def.discountValue)} OFF` : `${num(def.discountValue)}% OFF`;
 }
 
@@ -57,7 +58,7 @@ export function couponBlockedForPayment(def, isCod) {
 // exactly (percent coupons, or a minimum order above the piece price).
 export function couponFinalPrice(def, price) {
   const base = Number(price);
-  if (!def || def.discountType !== 'flat' || !Number.isFinite(base) || base <= 0) return null;
+  if (!def || !['flat', 'flat_item'].includes(def.discountType) || !Number.isFinite(base) || base <= 0) return null;
   if (Number(def.minOrderValue) > base) return null;
   const final = base - Number(def.discountValue || 0);
   return final > 0 && final < base ? final : null;
