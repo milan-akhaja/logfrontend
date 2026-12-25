@@ -6,7 +6,7 @@ export default function FAQs() {
   const faqData = [
     {
       q: "What is your return & refund policy?",
-      a: "Regular products: you can request a return within 7 days of delivery. The product must be unworn, unwashed, with original tags & packaging. Orders placed with an offer or discount code can be returned too. Used or damaged products are non-returnable. Refunds are sent within 7 days of us receiving the return, minus ₹23 per product (it goes to the LOG Fund) — full refund if we got it wrong. Pre-order pieces: no returns or refunds, size exchange only within 7 days of delivery. Numbered drop pieces bought from ready stock follow the regular rules above."
+      a: "Regular products: you can request a return within 7 days of delivery. The product must be unworn, unwashed, with original tags & packaging. Orders placed with an offer or discount code can be returned too. Used or damaged products are non-returnable. Refunds are sent in full within 7 days of us receiving the return. Pre-order pieces: no returns or refunds, size exchange only within 7 days of delivery. Numbered drop pieces bought from ready stock follow the regular rules above."
     },
     {
       q: "How do I request a return or exchange?",
@@ -17,8 +17,8 @@ export default function FAQs() {
       a: "Regular orders are dispatched within 1–3 business days. Pieces ordered during a pre-order window ship once production is complete. Shipping is FREE on all orders across India. Standard transit time is 3 to 5 business days after dispatch."
     },
     {
-      q: "Why wasn't the ₹23 donation refunded?",
-      a: "For refunds you request, ₹23 per product is deducted — it goes to the LOG Fund. If the fault is ours (a defective item, the wrong item or size sent, or a pre-order piece that sold out before your payment reached us), you get a full refund with nothing deducted."
+      q: "Is the ₹23 donation taken from my refund?",
+      a: "No. The ₹23 per product that goes to the LOG Fund is donated by logcloth. Returns are always refunded in full."
     },
     {
       q: "Can I cancel my order?",

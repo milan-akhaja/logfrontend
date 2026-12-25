@@ -669,11 +669,11 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                   ? (
                     <>
                       ready stock · dispatched in 1–3 days · COD available · free shipping
-                      <span className="product-support-line">free size exchange with doorstep pickup · 7-day returns (refunds minus ₹23 for LOG Fund; full refund if defective)</span>
+                      <span className="product-support-line">free size exchange with doorstep pickup · 7-day returns with a full refund</span>
                     </>
                   )
                   : 'pre-order: size exchange only within 7 days.')
-                : 'free shipping · free pan-india exchange · 7-day returns (refunds minus ₹23 for LOG Fund; full refund if defective).'}
+                : 'free shipping · free pan-india exchange · 7-day returns with a full refund.'}
               <span className="product-support-line">
                 Questions? <a href={`https://wa.me/917878623123?text=${encodeURIComponent(`Hi logcloth, I have a question about ${product.name}.`)}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
               </span>

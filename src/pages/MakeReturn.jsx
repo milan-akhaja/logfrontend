@@ -214,7 +214,7 @@ export default function MakeReturn() {
                     </span>
                   </div>
                   <p style={{ margin: 0, fontSize: '12px', color: 'var(--grey-muted)', lineHeight: '1.4' }}>
-                    Refund to source/bank. ₹23 charity donation is non-refundable.
+                    Full refund to source/bank.
                   </p>
                 </div>
               </div>
@@ -320,10 +320,10 @@ export default function MakeReturn() {
               />
             </div>
 
-            {/* Return Charity Notice */}
+            {/* Return refund notice */}
             {action === 'Return' && (
               <div style={{ background: '#FFFDF9', border: '1px solid #FFE8B8', padding: '14px 16px', borderRadius: '4px', fontSize: '13px', lineHeight: '1.5', color: '#825c00' }}>
-                ℹ️ <strong>Charity Donation Notice:</strong> ₹23 donated to charity on your behalf is non-refundable and will be deducted from the final refund amount. Full refund is provided if the fault is ours (defective piece or wrong item sent).
+                ℹ️ <strong>Full refund:</strong> approved returns are refunded in full. The ₹23 LOG Fund donation is paid by logcloth, not taken from your refund.
               </div>
             )}
 

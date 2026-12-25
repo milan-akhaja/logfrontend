@@ -86,8 +86,7 @@ export default function RefundPolicy() {
             Approved refunds are sent within 5–7 business days of us receiving and inspecting the returned product, to the original payment method or bank account. Shipping is free on all orders.
           </p>
           <div style={{ background: '#FAF9F6', borderLeft: '4px solid var(--ink)', padding: '15px', marginTop: '15px', fontSize: '14px' }}>
-            <strong>₹23 per product:</strong> for refunds you request, ₹23 per product is non-refundable — it goes directly to the LOG Charity Fund.<br />
-            <strong>Full refund, nothing deducted, when the fault is ours:</strong> a defective item, wrong item or size sent, or a piece that sold out before payment completion.
+            <strong>Full refund, nothing deducted:</strong> approved returns are refunded in full. The ₹23 per product that goes to the LOG Fund is donated by logcloth and is never taken from your refund.
           </div>
         </section>
 
