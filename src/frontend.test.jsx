@@ -2541,5 +2541,12 @@ describe('offer card final price', () => {
     expect(couponFinalPrice({ ...flat, minOrderValue: 1500 }, 1399)).toBeNull();
     expect(couponFinalPrice({ discountType: 'percent', discountValue: 15 }, 1399)).toBeNull();
     expect(couponFinalPrice(flat, 150)).toBeNull();
+    expect(couponFinalPrice({ discountType: 'flat_item', discountValue: 200 }, 1399)).toBe(1199);
+  });
+
+  it('labels a per-piece coupon as off every tee', async () => {
+    const { couponBadge } = await import('./lib/coupons');
+    expect(couponBadge({ discountType: 'flat_item', discountValue: 200 })).toBe('\u20B9200 OFF EVERY TEE');
+    expect(couponBadge({ discountType: 'flat', discountValue: 200 })).toBe('\u20B9200 OFF');
   });
 });
