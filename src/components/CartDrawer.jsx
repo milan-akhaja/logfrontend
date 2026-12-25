@@ -730,9 +730,12 @@ export default function CartDrawer({
   // The server quote still decides the amount actually charged.
   useEffect(() => {
     if (!isOpen || selectedCoupon || couponAutoApplyOffRef.current || isCouponDisabled || cart.length === 0) return;
-    const couponValue = (def) => (def.discountType === 'flat'
-      ? Number(def.discountValue || 0)
-      : (clientSubtotal * Number(def.discountValue || 0)) / 100);
+    const pieces = cart.reduce((sum, item) => sum + Math.max(1, Number(item.quantity || 1)), 0);
+    const couponValue = (def) => {
+      if (def.discountType === 'flat') return Number(def.discountValue || 0);
+      if (def.discountType === 'flat_item') return Number(def.discountValue || 0) * pieces;
+      return (clientSubtotal * Number(def.discountValue || 0)) / 100;
+    };
     const best = tileCoupons
       .filter((def) => !def.firstOrderOnly && !couponProblem(def))
       .sort((a, b) => couponValue(b) - couponValue(a))[0];
