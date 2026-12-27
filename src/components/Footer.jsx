@@ -165,11 +165,6 @@ export default function Footer({ onToast, onOpenCookieSettings }) {
             <h3 className="footer-title" style={{ fontSize: '11px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
               Follow the log movements
             </h3>
-            <ul className="footer-links pc-only">
-              <li><a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a></li>
-              <li><a href={PINTEREST_URL} target="_blank" rel="noreferrer">Pinterest</a></li>
-              <li><a href={YOUTUBE_URL} target="_blank" rel="noreferrer">YouTube</a></li>
-            </ul>
             <div className="footer-social-icons-row" style={{ display: 'flex', gap: '15px', marginTop: '10px' }}>
               <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Follow logcloth on Instagram" style={{ color: 'white' }}><Instagram size={20} /></a>
               <a href={PINTEREST_URL} target="_blank" rel="noreferrer" aria-label="Follow logcloth on Pinterest" style={{ color: 'white' }}><PinterestIcon size={20} /></a>
