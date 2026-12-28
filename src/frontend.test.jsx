@@ -2240,7 +2240,7 @@ describe('Navbar copy and policy pages', () => {
     vi.restoreAllMocks();
   });
 
-  it('Navbar top strip displays "COD AVAILABLE • NO EXTRA FEES, TAXES INCLUDED • FREE SHIPPING" in both marquee groups', async () => {
+  it('Navbar top strip displays "COD AVAILABLE • NO EXTRA FEES • FREE SHIPPING" in both marquee groups', async () => {
     const Navbar = (await import('./components/Navbar')).default;
     const { render, screen } = await import('@testing-library/react');
     const { MemoryRouter } = await import('react-router-dom');
@@ -2253,14 +2253,14 @@ describe('Navbar copy and policy pages', () => {
 
     // Verify all 3 items render in the strip
     expect(screen.getAllByText('COD AVAILABLE').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('NO EXTRA FEES, TAXES INCLUDED').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('NO EXTRA FEES').length).toBeGreaterThan(0);
     expect(screen.getAllByText('FREE SHIPPING').length).toBeGreaterThan(0);
 
     // Verify both marquee tracks render the 3 items in exact order separated by •
     const groups = container.querySelectorAll('.announcement-group');
     expect(groups.length).toBe(2);
     groups.forEach((group) => {
-      expect(group.textContent).toMatch(/COD AVAILABLE\s*•\s*NO EXTRA FEES, TAXES INCLUDED\s*•\s*FREE SHIPPING/);
+      expect(group.textContent).toMatch(/COD AVAILABLE\s*•\s*NO EXTRA FEES\s*•\s*FREE SHIPPING/);
     });
     expect(screen.queryByText(/COD AVAILABLE ON ALL ORDERS/i)).toBeNull();
     expect(screen.queryByText(/FREE SHIPPING · COD AVAILABLE/i)).toBeNull();
