@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const SITE_URL = 'https://logcloth.com';
-const DEFAULT_TITLE = 'logcloth — Numbered Streetwear Drops | No Permission 3.0';
+const DEFAULT_TITLE = 'logcloth | Oversized Streetwear Tees, Free Shipping & COD';
 const DEFAULT_DESCRIPTION = 'Unisex oversized graphic t-shirts & streetwear in India. Heavyweight 240 GSM cotton for men and women, in limited numbered drops. logcloth.com';
 const DEFAULT_IMAGE = `${SITE_URL}/logo-512.png`;
 
