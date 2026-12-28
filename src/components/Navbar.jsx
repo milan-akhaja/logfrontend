@@ -7,7 +7,7 @@ import BurgerMenuOverlay from './BurgerMenuOverlay';
 
 const ANNOUNCEMENT_MESSAGES = [
   'COD AVAILABLE',
-  'NO EXTRA FEES, TAXES INCLUDED',
+  'NO EXTRA FEES',
   'FREE SHIPPING'
 ];
 const ANNOUNCEMENT_CYCLES = Array.from({ length: 6 });
