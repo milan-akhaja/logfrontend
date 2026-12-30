@@ -232,16 +232,13 @@ function imageAlt(product) {
 }
 
 // Shipping and returns, exactly as the policy states and nothing more.
-// Drop pieces are exchange-only: schema.org has no "exchange only" category,
-// and a 7-day window with an exchange refund type can be shown by Google as
-// "7-day returns", which would be false. NotPermitted is the honest choice;
-// the size exchange is explained on the page itself.
-// Normal products: 7-day window; the ₹23 kept from a customer-initiated
-// refund is the closest thing schema.org has to it, a restocking fee; a
-// defective item comes back free (full refund when the fault is ours).
+// Pre-order pieces (while the pre-order is open) are exchange-only, so they
+// are marked NotPermitted; the size exchange is explained on the page itself.
+// Ready-stock pieces, including drops after the pre-order: 7-day window with
+// a full refund; a defective item comes back free.
 // Delivery time and return method are left out - the policy does not state them.
 function offerPolicies(product) {
-  const returnPolicy = product.isPreorder === true
+  const returnPolicy = product.isPreorder === true && product.preorderPhase !== 'after'
     ? {
       '@type': 'MerchantReturnPolicy',
       applicableCountry: 'IN',
@@ -253,7 +250,6 @@ function offerPolicies(product) {
       applicableCountry: 'IN',
       returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
       merchantReturnDays: 7,
-      restockingFee: { '@type': 'MonetaryAmount', value: 23, currency: 'INR' },
       itemDefectReturnFees: 'https://schema.org/FreeReturn',
       merchantReturnLink: `${SITE_URL}/refund-policy`
     };
