@@ -23,6 +23,11 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
   });
   const [loading, setLoading] = useState(!product);
   const [activeTab, setActiveTab] = useState('details'); // details, washcare, shipping
+  const [descExpanded, setDescExpanded] = useState(false);
+  const toPoints = (text, splitSentences = false) => (splitSentences ? String(text || '').replace(/\.\s+/g, '.\n') : String(text || ''))
+    .split(/\n+/)
+    .map((line) => line.replace(/^\s*[*•-]\s*/, '').trim())
+    .filter(Boolean);
   const [selectedSize, setSelectedSize] = useState(() => {
     if (!product) return '';
     const available = productSizes(product);
@@ -747,11 +752,18 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                     )}
                     {product.details ? (
                       <div>
-                        <p>{product.details}</p>
+                        <ul className="detail-points">
+                          {toPoints(product.details).map((point, index) => <li key={index}>{point}</li>)}
+                        </ul>
                         {product.desc && (
-                          <div className="description-text-block" style={{ marginTop: '15px' }}>
+                          <div className="description-text-block detail-desc-block">
                             <strong>Description</strong>
-                            <p>{product.desc}</p>
+                            <p className={descExpanded ? '' : 'detail-desc-clamp'}>{product.desc}</p>
+                            {String(product.desc).length > 110 && (
+                              <button type="button" className="detail-desc-toggle" onClick={() => setDescExpanded((open) => !open)}>
+                                {descExpanded ? 'Show less' : 'Read more'}
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -778,7 +790,9 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
                 {activeTab === 'washcare' && (
                   <div className="tab-washcare-view" style={{ whiteSpace: 'pre-line' }}>
                     {product.washcare ? (
-                      <p>{product.washcare}</p>
+                      <ul className="detail-points">
+                        {toPoints(product.washcare).map((point, index) => <li key={index}>{point}</li>)}
+                      </ul>
                     ) : (
                       <ul>
                         <li>Cold machine wash inside out.</li>
@@ -792,7 +806,9 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
 
                 {activeTab === 'shipping' && (
                   <div className="tab-shipping-view" style={{ whiteSpace: 'pre-line' }}>
-                    <p>{product.shipping || 'Free standard shipping across India. Standard orders are dispatched within 1–3 business days and delivered within 3–5 business days after dispatch. Easy exchanges and hassle-free returns within 7 days of delivery.'}</p>
+                    <ul className="detail-points">
+                      {toPoints(product.shipping || 'Free standard shipping across India. Standard orders are dispatched within 1–3 business days and delivered within 3–5 business days after dispatch. Easy exchanges and hassle-free returns within 7 days of delivery.', true).map((point, index) => <li key={index}>{point}</li>)}
+                    </ul>
                   </div>
                 )}
               </div>
