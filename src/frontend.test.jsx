@@ -1269,7 +1269,7 @@ describe('ConsentBanner and Consent Management', () => {
     unmount();
   });
 
-  it('renders scarcity stat 40 Pieces Per Design and clean Shop Now CTA without starting price', async () => {
+  it('renders trust stats and clean Shop Now CTA without starting price', async () => {
     const Shop = (await import('./pages/Shop')).default;
     const { render, screen } = await import('@testing-library/react');
     const { MemoryRouter } = await import('react-router-dom');
@@ -1280,8 +1280,10 @@ describe('ConsentBanner and Consent Management', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('40')).toBeDefined();
-    expect(screen.getByText('Pieces Per Design')).toBeDefined();
+    expect(screen.getByText('240 GSM')).toBeDefined();
+    expect(screen.getByText('Returns, Full Refund')).toBeDefined();
+    expect(screen.getByText('Per Piece to LOG Fund')).toBeDefined();
+    expect(screen.queryByText('No Fine Print')).toBeNull();
     expect(screen.queryByText(/Starting Price/i)).toBeNull();
     expect(screen.getByRole('link', { name: 'Shop Now' })).toBeDefined();
     expect(screen.queryByText(/From ₹/i)).toBeNull();
