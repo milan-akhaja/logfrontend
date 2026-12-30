@@ -7102,6 +7102,28 @@ header.scrolled .nav-action-icon-btn {
 
 .checkout-contact a { color: var(--ink); font-weight: 700; text-decoration: underline; }
 
+.product-delivery-line {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.product-delivery-line + .product-policy-line {
+  margin-top: 6px;
+}
+
+.product-delivery-line strong,
+.cart-delivery-line strong {
+  font-weight: 700;
+}
+
+.cart-delivery-line {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
 .product-policy-line {
   margin: 14px 0 0;
   font-size: 12px;
