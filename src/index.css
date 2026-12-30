@@ -5840,7 +5840,10 @@ header.scrolled .nav-action-icon-btn {
     left: 12px;
     bottom: 12px;
     z-index: 2;
-    color: #6f7277;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(15, 15, 17, 0.62);
+    color: #fff;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0;
@@ -5896,7 +5899,10 @@ header.scrolled .nav-action-icon-btn {
     left: 12px;
     bottom: 12px;
     z-index: 2;
-    color: #6f7277;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(15, 15, 17, 0.62);
+    color: #fff;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0;
@@ -6310,6 +6316,39 @@ header.scrolled .nav-action-icon-btn {
   margin-bottom: 6px;
 }
 
+.detail-tabs-content ul.detail-points {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.detail-tabs-content .detail-points li {
+  margin-bottom: 3px;
+  white-space: normal;
+}
+
+.detail-desc-block {
+  margin-top: 12px;
+}
+
+.detail-desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.detail-desc-toggle {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .details-list-block strong,
 .description-text-block strong {
   display: block;
@@ -6344,6 +6383,24 @@ header.scrolled .nav-action-icon-btn {
   .related-products-section {
     margin-left: -14px;
     margin-right: -14px;
+    margin-top: 28px !important;
+    padding-top: 20px !important;
+  }
+
+  .related-products-section h2 {
+    margin-bottom: 14px !important;
+  }
+
+  .product-detail-page-container {
+    padding-bottom: 12px;
+  }
+
+  .product-detail-config {
+    gap: 18px;
+  }
+
+  .detail-tabs-content {
+    padding: 16px;
   }
 
   .related-products-row {
@@ -7134,6 +7191,20 @@ header.scrolled .nav-action-icon-btn {
 .product-support-line {
   display: block;
   margin-top: 6px;
+}
+
+@media (max-width: 767px) {
+  .product-delivery-line {
+    margin-top: 0;
+  }
+
+  .product-delivery-line + .product-policy-line {
+    margin-top: -12px;
+  }
+
+  .product-offer-cards-container {
+    margin: 0;
+  }
 }
 
 .product-support-line a {
