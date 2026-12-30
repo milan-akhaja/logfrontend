@@ -140,6 +140,10 @@ export function ProductGridCard({ product, onAddToCart }) {
           )
         ))}
 
+        {slideIdx === 0 && displayImages.length > 1 && (
+          <img className="card-hover-img" src={mediaUrl(displayImages[1])} srcSet={mediaSrcSet(displayImages[1])} sizes="(max-width: 768px) 50vw, 25vw" onError={srcSetFallback} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        )}
+
         {displayImages.length === 0 && (
           <>
             {slideIdx === 0 && (
@@ -910,16 +914,16 @@ export default function Shop({ onAddToCart }) {
         <div className="container">
           <div className="stats-grid">
             <div className="stat-item reveal">
-              <div className="stat-val">40</div>
-              <div className="stat-label">Pieces Per Design</div>
+              <div className="stat-val">240 GSM</div>
+              <div className="stat-label">Heavy Cotton</div>
+            </div>
+            <div className="stat-item reveal">
+              <div className="stat-val">7-Day</div>
+              <div className="stat-label">Returns, Full Refund</div>
             </div>
             <div className="stat-item reveal">
               <div className="stat-val">₹23</div>
-              <div className="stat-label">Donated Per Item</div>
-            </div>
-            <div className="stat-item reveal">
-              <div className="stat-val">100%</div>
-              <div className="stat-label">No Fine Print</div>
+              <div className="stat-label">Per Piece to LOG Fund</div>
             </div>
           </div>
         </div>
