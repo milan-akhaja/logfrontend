@@ -297,7 +297,7 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
         shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'INR' },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' }
       },
-      hasMerchantReturnPolicy: product.isPreorder === true
+      hasMerchantReturnPolicy: product.isPreorder === true && product.preorderPhase !== 'after'
         ? {
           '@type': 'MerchantReturnPolicy',
           applicableCountry: 'IN',
@@ -309,7 +309,6 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
           applicableCountry: 'IN',
           returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
           merchantReturnDays: 7,
-          restockingFee: { '@type': 'MonetaryAmount', value: 23, currency: 'INR' },
           itemDefectReturnFees: 'https://schema.org/FreeReturn',
           merchantReturnLink: `${SITE_URL}/refund-policy`
         }
