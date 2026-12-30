@@ -663,6 +663,12 @@ export default function ProductDetail({ onAddToCart, onBuyNow }) {
               </div>
             )}
 
+            {!showSoldOutButtons && !(isDrop && product.preorderPhase !== 'after') && (
+              <p className="product-delivery-line">
+                Order today, delivery by <strong>{new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</strong>
+              </p>
+            )}
+
             <p className="product-policy-line">
               {isDrop
                 ? (product.preorderPhase === 'after'
