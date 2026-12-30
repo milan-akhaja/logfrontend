@@ -1323,6 +1323,11 @@ export default function CartDrawer({
                 <span className="cart-totals-val">₹{shipping}</span>
               </div>
             )}
+            {!(cartHasDrop && !isDropWindowClosed) && (
+              <div className="cart-delivery-line">
+                Order today, delivery by <strong>{new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</strong>
+              </div>
+            )}
             <div className="cart-footer-note">
               {shipping > 0 ? '' : 'Free shipping · '}COD available · logcloth donates ₹{donation} to the LOG Fund
             </div>
