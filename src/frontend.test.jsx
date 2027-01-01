@@ -2242,6 +2242,36 @@ describe('Navbar copy and policy pages', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows the running per-tee offer in the top strip and on product cards', async () => {
+    vi.resetModules();
+    const saveDef = { code: 'SAVE200', discountType: 'flat_item', discountValue: 200, firstOrderOnly: false, minOrderValue: 0 };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      if (String(url).includes('/api/coupons')) {
+        return { ok: true, json: async () => ({ coupons: [saveDef] }) };
+      }
+      return { ok: true, json: async () => [] };
+    });
+    const Navbar = (await import('./components/Navbar')).default;
+    const { ProductGridCard } = await import('./pages/Shop');
+    const { render, screen, findAllByText } = await import('@testing-library/react');
+    const { MemoryRouter } = await import('react-router-dom');
+
+    const { container, unmount } = render(
+      <MemoryRouter>
+        <Navbar onCartOpen={() => {}} cartCount={0} />
+        <ProductGridCard product={{ id: 'p1', name: 'Test Tee', price: 1399, sizes: { M: 3 }, imageUrls: [] }} onAddToCart={() => {}} />
+      </MemoryRouter>
+    );
+
+    expect((await findAllByText(container, '₹200 OFF EVERY TEE')).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText('NO EXTRA FEES').length).toBe(0);
+    expect(await screen.findByText('₹1,199')).toBeDefined();
+    expect(screen.getByText('with SAVE200')).toBeDefined();
+    expect(container.querySelector('.card-offer-old').textContent).toBe('₹1,399');
+
+    unmount();
+  });
+
   it('Navbar top strip displays "COD AVAILABLE • NO EXTRA FEES • FREE SHIPPING" in both marquee groups', async () => {
     const Navbar = (await import('./components/Navbar')).default;
     const { render, screen } = await import('@testing-library/react');

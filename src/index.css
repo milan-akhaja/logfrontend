@@ -1192,6 +1192,32 @@ header.scrolled .bag-count {
   color: var(--ink);
 }
 
+.card-offer-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 0;
+}
+
+.card-offer-old {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--grey-muted);
+  text-decoration: line-through;
+}
+
+.card-offer-prices .price-current {
+  font-weight: 700;
+}
+
+.card-offer-code {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--grey-dark);
+}
+
 .price-discounted {
   font-size: 13px;
   font-weight: 800;
