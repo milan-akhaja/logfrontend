@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ContentBlockLines from '../components/ContentBlockLines';
 import ProductPrice from '../components/ProductPrice';
+import { getCoupons, bestPublicOffer } from '../lib/coupons';
 import useContentBlocks from '../hooks/useContentBlocks';
 import useIsMobile from '../hooks/useIsMobile';
 import { getProducts, getCachedProducts, productPath } from '../lib/products';
@@ -25,6 +26,14 @@ export function ProductGridCard({ product, onAddToCart }) {
   const totalSlides = displayImages.length > 0 ? displayImages.length : 2;
 
   const [slideIdx, setSlideIdx] = useState(0);
+  const [cardOffer, setCardOffer] = useState(null);
+  useEffect(() => {
+    let active = true;
+    getCoupons().then((list) => {
+      if (active) setCardOffer(bestPublicOffer(list, product));
+    });
+    return () => { active = false; };
+  }, [product]);
 
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
@@ -170,7 +179,15 @@ export function ProductGridCard({ product, onAddToCart }) {
       <div className="product-info">
         <h3 className="product-name">{product.name}</h3>
         <div className="product-price-row">
-          <ProductPrice product={product} compact />
+          {cardOffer && !isSoldOut && !(isDrop && product.preorderPhase !== 'after') ? (
+            <div className="product-prices card-offer-prices">
+              <span className="card-offer-old">₹{Number(product.price).toLocaleString('en-IN')}</span>
+              <span className="price-current">₹{cardOffer.finalPrice.toLocaleString('en-IN')}</span>
+              <span className="card-offer-code">with {cardOffer.def.code}</span>
+            </div>
+          ) : (
+            <ProductPrice product={product} compact />
+          )}
           {!isSoldOut && (
             <button
               className="add-to-bag-btn"
