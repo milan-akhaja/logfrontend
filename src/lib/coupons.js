@@ -8,19 +8,44 @@ const TTL_MS = 60 * 1000;
 export const FALLBACK_COUPONS = [];
 
 let cached = null;
+let inFlight = null;
 
 export async function getCoupons() {
   if (cached && Date.now() - cached.at < TTL_MS) return cached.list;
-  try {
-    const res = await fetch('/api/coupons');
-    if (!res || !res.ok) return FALLBACK_COUPONS;
-    const data = await res.json();
-    if (!data || !Array.isArray(data.coupons)) return FALLBACK_COUPONS;
-    cached = { at: Date.now(), list: data.coupons };
-    return cached.list;
-  } catch {
-    return FALLBACK_COUPONS;
+  if (inFlight) return inFlight;
+  inFlight = (async () => {
+    try {
+      const res = await fetch('/api/coupons');
+      if (!res || !res.ok) return FALLBACK_COUPONS;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.coupons)) return FALLBACK_COUPONS;
+      cached = { at: Date.now(), list: data.coupons };
+      return cached.list;
+    } catch {
+      return FALLBACK_COUPONS;
+    } finally {
+      inFlight = null;
+    }
+  })();
+  return inFlight;
+}
+
+// The public offer to advertise: the coupon any shopper can use (not first
+// order only) that gives the lowest price, or null when none is running.
+export function bestPublicOffer(list, product = null) {
+  let best = null;
+  for (const def of Array.isArray(list) ? list : []) {
+    if (!def || def.firstOrderOnly) continue;
+    if (product) {
+      if (!couponAppliesToProduct(def, product.id)) continue;
+      const final = couponFinalPrice(def, product.price);
+      if (final === null) continue;
+      if (!best || final < best.finalPrice) best = { def, finalPrice: final };
+    } else if (def.discountType === 'flat_item' || def.discountType === 'flat') {
+      if (!best || Number(def.discountValue) > Number(best.def.discountValue)) best = { def, finalPrice: null };
+    }
   }
+  return best;
 }
 
 export function invalidateCoupons() {
