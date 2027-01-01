@@ -4,6 +4,7 @@ import { Search, Menu, ShoppingBag } from 'lucide-react';
 import StoriesOverlay from './StoriesOverlay';
 import SearchOverlay from './SearchOverlay';
 import BurgerMenuOverlay from './BurgerMenuOverlay';
+import { getCoupons, bestPublicOffer, couponBadge } from '../lib/coupons';
 
 const ANNOUNCEMENT_MESSAGES = [
   'COD AVAILABLE',
@@ -14,6 +15,15 @@ const ANNOUNCEMENT_CYCLES = Array.from({ length: 6 });
 
 export default function Navbar({ onCartOpen, cartCount, onShopNow }) {
   const location = useLocation();
+  const [announcementMessages, setAnnouncementMessages] = useState(ANNOUNCEMENT_MESSAGES);
+  useEffect(() => {
+    let active = true;
+    getCoupons().then((list) => {
+      const offer = bestPublicOffer(list);
+      if (active && offer) setAnnouncementMessages([couponBadge(offer.def), 'COD AVAILABLE', 'FREE SHIPPING']);
+    });
+    return () => { active = false; };
+  }, []);
   const isHome = location.pathname === '/';
   const cleanPath = location.pathname.toLowerCase().replace(/\/+$/, '');
   const isDarkPage = isHome || 
@@ -56,7 +66,7 @@ export default function Navbar({ onCartOpen, cartCount, onShopNow }) {
             <div className="announcement-group">
               {ANNOUNCEMENT_CYCLES.map((_, cycleIdx) => (
                 <React.Fragment key={cycleIdx}>
-                  {ANNOUNCEMENT_MESSAGES.map((msg, msgIdx) => (
+                  {announcementMessages.map((msg, msgIdx) => (
                     <React.Fragment key={`${cycleIdx}-${msgIdx}`}>
                       <span className="announcement-item">{msg}</span>
                       <span className="announcement-divider" aria-hidden="true">•</span>
@@ -68,7 +78,7 @@ export default function Navbar({ onCartOpen, cartCount, onShopNow }) {
             <div className="announcement-group" aria-hidden="true">
               {ANNOUNCEMENT_CYCLES.map((_, cycleIdx) => (
                 <React.Fragment key={cycleIdx}>
-                  {ANNOUNCEMENT_MESSAGES.map((msg, msgIdx) => (
+                  {announcementMessages.map((msg, msgIdx) => (
                     <React.Fragment key={`${cycleIdx}-${msgIdx}`}>
                       <span className="announcement-item">{msg}</span>
                       <span className="announcement-divider" aria-hidden="true">•</span>
