@@ -22,7 +22,7 @@ const DROP_NAME = 'No Permission 3.0';
 const DROP_PIECES = 40;
 const HOME_TITLE = 'logcloth | Oversized Streetwear Tees, Free Shipping & COD';
 const DESCRIPTION_MAX = 155;
-const PRODUCTS_TTL_MS = 60 * 1000;
+const PRODUCTS_TTL_MS = 5 * 60 * 1000;
 const API_TIMEOUT_MS = 2500;
 
 // Same titles and descriptions the React routes set in App.jsx, so the HTML a
@@ -732,7 +732,7 @@ export default async function handler(req, res) {
       return;
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
     res.status(page ? page.status : 200).send(html);
   } catch {
     const fallback = loadTemplate();
